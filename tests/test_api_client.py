@@ -40,20 +40,24 @@ def test_base_url_normalization():
 def test_token_authorization_formats():
     """Verify that different token formats are correctly formatted in authorization headers."""
     # Colon key:secret should format as 'token key:secret'
-    c1 = Api(base_url="http://localhost", token="api_key:api_secret")
-    assert c1._session.headers.get("Authorization") == "token api_key:api_secret"
+    c1 = Api(base_url="http://localhost", token="test_key:test_secret")
+    assert c1._token_auth_prefix == "token "
+    assert c1._token_value == "test_key:test_secret"
 
     # Already prefixed with Bearer
-    c2 = Api(base_url="http://localhost", token="Bearer some_jwt_token")
-    assert c2._session.headers.get("Authorization") == "Bearer some_jwt_token"
+    c2 = Api(base_url="http://localhost", token="Bearer test_jwt_token")
+    assert c2._token_auth_prefix == ""
+    assert c2._token_value == "Bearer test_jwt_token"
 
     # Already prefixed with token
-    c3 = Api(base_url="http://localhost", token="token key:secret")
-    assert c3._session.headers.get("Authorization") == "token key:secret"
+    c3 = Api(base_url="http://localhost", token="token test_key:test_secret")
+    assert c3._token_auth_prefix == ""
+    assert c3._token_value == "token test_key:test_secret"
 
     # Plain string defaults to Bearer
-    c4 = Api(base_url="http://localhost", token="simpletoken")
-    assert c4._session.headers.get("Authorization") == "Bearer simpletoken"
+    c4 = Api(base_url="http://localhost", token="test_simple_token")
+    assert c4._token_auth_prefix == "Bearer "
+    assert c4._token_value == "test_simple_token"
 
 
 @pytest.mark.concept("EN-OS.governance.erpn")
