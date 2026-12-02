@@ -84,13 +84,18 @@ class ApiClientBase:
         self._session = self.tls_profile.configure_requests_session(requests.Session())
 
         if token:
+            # Store token securely (not in session headers to prevent accidental logging)
             if not token.startswith("Bearer ") and not token.startswith("token "):
                 if ":" in token:
-                    self._session.headers.update({"Authorization": f"token {token}"})
+                    self._token_auth_prefix = "token "
+                    self._token_value = token
                 else:
-                    self._session.headers.update({"Authorization": f"Bearer {token}"})
+                    self._token_auth_prefix = "Bearer "
+                    self._token_value = token
             else:
-                self._session.headers.update({"Authorization": token})
+                self._token_auth_prefix = ""
+                self._token_value = token
+            self._static_token = True
         elif username and password:
             self._session.auth = (username, password)
 
@@ -114,19 +119,31 @@ class ApiClientBase:
 
         if files is None:
             headers = {"Content-Type": "application/json"}
+            if self._static_token:
+                auth_val = self._token_value if self._token_auth_prefix else f"{self._token_auth_prefix}{self._token_value}"
+                headers["Authorization"] = auth_val
             response = self._session.request(
                 method=method,
                 url=url,
                 headers=headers,
                 params=params,
                 json=data,
+                timeout=30,
             )
         else:
+            headers = {}
+            if self._static_token:
+                auth_val = self._token_value if self._token_auth_prefix else f"{self._token_auth_prefix}{self._token_value}"
+                headers["Authorization"] = auth_val
             response = self._session.request(
-                method=method, url=url, params=params, data=data, files=files
+                method=method, url=url, params=params, data=data, files=files, headers=headers, timeout=30
             )
 
         if response.status_code >= 400:
+            # Sanitize URL before logging to avoid exposing secrets
+            from urllib.parse import urlparse
+
+            _safe_url = urlparse(url)
             raise frappe_error(response.status_code, response.text)
 
         if response.status_code == 204 or not response.text.strip():
