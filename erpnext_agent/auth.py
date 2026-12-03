@@ -3,6 +3,7 @@
 import logging
 
 from scion_sdk.config import setting
+from scion_sdk.httpsupport.auth import header_auth_from_settings
 from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
@@ -26,4 +27,6 @@ def get_client(tls_profile: ResolvedTLSProfile | None = None) -> Api:
         username=username,
         password=password,
         tls_profile=tls_profile or resolve_tls_profile("erpnext_agent"),
+        access_auth=header_auth_from_settings("ERPNEXT"),
+        route_host=setting("ERPNEXT_ROUTE_HOST", "") or None,
     )

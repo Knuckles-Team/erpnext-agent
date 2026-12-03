@@ -133,7 +133,7 @@ def test_onboarding_skill_ships_its_input_schema():
     assert {"time_zone", "address", "bank", "hr", "crm"} <= set(spec)
 
 
-@pytest.mark.spec("CONNECTOR-CONTENT-R009.3")
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.3")
 def test_lifecycle_guidance_names_amend_and_every_refusal_reason():
     from erpnext_agent.lifecycle import RefusalReason
 

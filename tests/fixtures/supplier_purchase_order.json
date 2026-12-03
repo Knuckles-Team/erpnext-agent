@@ -1,0 +1,14 @@
+{
+  "Supplier": {
+    "data": [
+      {"name": "SUP-0001", "supplier_name": "Northwind Components"},
+      {"name": "SUP-0002", "supplier_name": "Contoso Freight"}
+    ]
+  },
+  "Purchase Order": {
+    "data": [
+      {"name": "PUR-ORD-0001", "grand_total": 1250.0, "docstatus": 1},
+      {"name": "PUR-ORD-0002", "grand_total": 310.5, "docstatus": 0}
+    ]
+  }
+}

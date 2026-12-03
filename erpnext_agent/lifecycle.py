@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from scion_sdk.state_machine import GuardDecl, StateMachineDescriptor, TransitionDecl
+
 MACHINE = "DocumentLifecycle"
 
 
@@ -167,3 +169,42 @@ def transition(
                 RefusalReason.HasSubmittedLinks, f"submitted linked documents: {listed}"
             )
     return target
+
+
+def _declared_machine() -> StateMachineDescriptor:
+    """The table above as the SDK's declared descriptor (SCION-GOVERNED-WRITEBACK-R007.1).
+
+    The stale ``modified`` stamp is not an edge guard: the SDK governed path
+    compares the record version a proposal read against the change set's base
+    version and refuses a mismatch with ``STATE_STALE`` before the API call.
+    """
+    return StateMachineDescriptor(
+        name=MACHINE,
+        state_field="docstatus",
+        states=tuple(state.value for state in DocumentState),
+        initial=DocumentState.Draft.value,
+        terminals=(),
+        transitions=tuple(
+            TransitionDecl(
+                source.value,
+                event.value,
+                target.value,
+                _EDGE_GUARDS.get(event, ""),
+            )
+            for (source, event), target in TRANSITIONS.items()
+        ),
+        guards=(
+            GuardDecl("is_submittable", ("is_submittable",)),
+            GuardDecl("no_submitted_links", ("no_submitted_links",)),
+            GuardDecl("modified_is_current", ("modified_is_current",)),
+        ),
+    )
+
+
+# The guard each event's edge names; Save and Amend are unguarded.
+_EDGE_GUARDS: dict[DocumentEvent, str] = {
+    DocumentEvent.Submit: "is_submittable",
+    DocumentEvent.Cancel: "no_submitted_links",
+}
+
+DOCUMENT_LIFECYCLE = _declared_machine()

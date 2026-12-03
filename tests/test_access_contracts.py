@@ -80,3 +80,73 @@ def test_every_access_contract_names_a_served_tool_and_its_parameters(monkeypatc
                 assert set(contract.parameters) <= params, contract.entity
 
     asyncio.run(run())
+
+
+FIXTURES = ROOT / "tests" / "fixtures"
+RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
+
+
+def _contract(entity):
+    contracts = parse_access_contracts(
+        (ROOT / "erpnext_agent/ontology/access_contracts.ttl").read_text()
+    )
+    (contract,) = [c for c in contracts if c.entity == entity]
+    return contract
+
+
+def _serve_recorded(monkeypatch, recorded, entity):
+    """Serve ``entity`` rows from the recorded response through the typed tool."""
+    monkeypatch.setattr(
+        Api, "list_documents", lambda self, doctype, **_: recorded[doctype]
+    )
+    mcp = _served_server(monkeypatch)
+
+    async def run():
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "erpnext_list_documents", {"doctype": entity}
+            )
+            assert not result.is_error
+            return json.loads(result.content[0].text)["data"]
+
+    return asyncio.run(run())
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R003")
+def test_supplier_rows_match_recorded_response(monkeypatch):
+    recorded = {
+        "Supplier": json.loads((FIXTURES / "supplier_list_documents.json").read_text())
+    }
+    contract = _contract("Supplier")
+    assert contract.key_field == "name"
+    labels = {field for prop, field in contract.predicates if prop == RDFS_LABEL}
+    assert labels == {"supplier_name"}
+
+    rows = _serve_recorded(monkeypatch, recorded, "Supplier")
+
+    assert rows == recorded["Supplier"]["data"]
+    for row in rows:
+        assert contract.key_field in row
+        assert all(field in row for _, field in contract.predicates)
+    assert [row["supplier_name"] for row in rows] == [
+        "Northwind Components",
+        "Contoso Freight",
+        "Fabrikam Packaging",
+    ]
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R004")
+def test_supplier_and_purchase_order_fields_match_recorded_fixture(monkeypatch):
+    recorded = json.loads((FIXTURES / "supplier_purchase_order.json").read_text())
+    pinned = {
+        "Supplier": {"supplier_name"},
+        "Purchase Order": {"grand_total", "docstatus"},
+    }
+    for entity, fields in pinned.items():
+        contract = _contract(entity)
+        assert contract.operation == "erpnext_list_documents"
+        assert {field for _, field in contract.predicates} == fields
+        rows = _serve_recorded(monkeypatch, recorded, entity)
+        assert rows == recorded[entity]["data"]
+        for row in rows:
+            assert set(row) == {contract.key_field} | fields

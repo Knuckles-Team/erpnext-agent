@@ -312,3 +312,92 @@ def test_only_the_guarded_submit_posts_frappe_client_submit():
         and '/api/method/frappe.client.submit"' in p.read_text(encoding="utf-8")
     }
     assert holders <= {"api_client_resource.py"}
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R011")
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R011.7")
+def test_descriptor_matches_the_transition_table():
+    from erpnext_agent.lifecycle import (
+        DOCUMENT_LIFECYCLE,
+        TRANSITIONS,
+        DocumentState,
+    )
+
+    assert DOCUMENT_LIFECYCLE.name == "DocumentLifecycle"
+    assert DOCUMENT_LIFECYCLE.state_field == "docstatus"
+    assert set(DOCUMENT_LIFECYCLE.states) == {state.value for state in DocumentState}
+    assert DOCUMENT_LIFECYCLE.terminals == ()
+    assert {
+        (edge.from_state, edge.event, edge.to_state)
+        for edge in DOCUMENT_LIFECYCLE.transitions
+    } == {(s.value, e.value, t.value) for (s, e), t in TRANSITIONS.items()}
+    assert {guard.name for guard in DOCUMENT_LIFECYCLE.guards} == {
+        "is_submittable",
+        "no_submitted_links",
+        "modified_is_current",
+    }
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R011.7")
+def test_governed_writeback_refuses_illegal_move_and_stale_modified_with_zero_api_calls(
+    tmp_path,
+):
+    from scion_sdk.state_machine import StateTransitionRefused
+    from scion_sdk.writeback_sinks.core import WritebackContext, WritebackResult
+    from scion_sdk.writeback_sinks.governed import (
+        SinkGrant,
+        StaleRecordRefused,
+        execute_governed,
+    )
+
+    from erpnext_agent.lifecycle import DOCUMENT_LIFECYCLE
+
+    class Sink:
+        domain = "erp"
+        enable_flag = "ERP_ENABLE_WRITE"
+
+        def __init__(self):
+            self.calls = []
+
+        def run(self, ctx, ops, *, dry_run):
+            self.calls.append(dry_run)
+            result = WritebackResult(target=self.domain)
+            result.created = 1
+            return result
+
+    grant = SinkGrant(target="erp", enable_flag="ERP_ENABLE_WRITE", write_enabled=True)
+
+    def attempt(sink, state, event, facts, version="m1"):
+        return execute_governed(
+            sink,
+            WritebackContext(),
+            {
+                "expected_source_version": "m1",
+                "_state_machine": {
+                    "descriptor": DOCUMENT_LIFECYCLE,
+                    "state": state,
+                    "event": event,
+                    "facts": facts,
+                    "record_version": version,
+                },
+            },
+            grant=grant,
+            dry_run=False,
+            root=tmp_path,
+        )
+
+    sink = Sink()
+    with pytest.raises(StateTransitionRefused) as illegal:
+        attempt(sink, "Draft", "Cancel", {})
+    assert illegal.value.code == "STATE_TRANSITION_REFUSED"
+    assert (illegal.value.from_state, illegal.value.event) == ("Draft", "Cancel")
+    with pytest.raises(StateTransitionRefused) as linked:
+        attempt(sink, "Submitted", "Cancel", {"no_submitted_links": False})
+    assert linked.value.guard == "no_submitted_links"
+    with pytest.raises(StaleRecordRefused) as stale:
+        attempt(sink, "Draft", "Submit", {"is_submittable": True}, version="m0")
+    assert stale.value.code == "STATE_STALE"
+    assert sink.calls == []
+
+    attempt(sink, "Draft", "Submit", {"is_submittable": True})
+    assert sink.calls == [False]

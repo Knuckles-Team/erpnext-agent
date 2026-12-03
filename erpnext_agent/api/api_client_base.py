@@ -3,6 +3,8 @@ from typing import Any
 from urllib.parse import urljoin
 
 import requests
+from scion_sdk.http.options import HttpClientOptions
+from scion_sdk.httpsupport.auth import AuthHeaderInjector
 from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
@@ -72,6 +74,8 @@ class ApiClientBase:
         username: str | None = None,
         password: str | None = None,
         tls_profile: ResolvedTLSProfile | None = None,
+        access_auth: AuthHeaderInjector | None = None,
+        route_host: str | None = None,
     ):
         base_url = base_url.rstrip("/")
         if base_url.endswith("/api"):
@@ -82,6 +86,16 @@ class ApiClientBase:
         self.password = password
         self.tls_profile = tls_profile or resolve_tls_profile("erpnext_agent")
         self._session = self.tls_profile.configure_requests_session(requests.Session())
+        # The access proxy's service-token pair and the site host travel with
+        # every request, ahead of and beside the Frappe credential.
+        self._access_secrets: list[str] = []
+        if access_auth is not None:
+            self._session.headers.update(access_auth.headers())
+            self._access_secrets = access_auth.secrets()
+        if route_host is not None:
+            # Validates the bare host name with an optional port.
+            HttpClientOptions(base_url="https://site.invalid", route_host=route_host)
+            self._session.headers["Host"] = route_host
 
         if token:
             if not token.startswith("Bearer ") and not token.startswith("token "):
@@ -93,6 +107,11 @@ class ApiClientBase:
                 self._session.headers.update({"Authorization": token})
         elif username and password:
             self._session.auth = (username, password)
+
+    def _redact(self, text: str) -> str:
+        for secret in self._access_secrets:
+            text = text.replace(secret, "[redacted]")
+        return text
 
     def close(self) -> None:
         """Release transport resources and runtime-only TLS material."""
@@ -127,7 +146,7 @@ class ApiClientBase:
             )
 
         if response.status_code >= 400:
-            raise frappe_error(response.status_code, response.text)
+            raise frappe_error(response.status_code, self._redact(response.text))
 
         if response.status_code == 204 or not response.text.strip():
             return {"status": "success"}

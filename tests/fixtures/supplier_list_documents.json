@@ -1,0 +1,7 @@
+{
+  "data": [
+    {"name": "SUP-0001", "supplier_name": "Northwind Components"},
+    {"name": "SUP-0002", "supplier_name": "Contoso Freight"},
+    {"name": "SUP-0003", "supplier_name": "Fabrikam Packaging"}
+  ]
+}

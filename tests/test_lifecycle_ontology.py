@@ -40,7 +40,8 @@ def _val(triples, s, p):
     }
 
 
-@pytest.mark.spec("CONNECTOR-CONTENT-R009.1")
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009")
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.1")
 def test_lifecycle_classes_extend_core_state_machine_classes():
     t = _t()
     assert _subs(t, "StateMachine") == {"DocumentLifecycle"}
@@ -56,7 +57,7 @@ def test_lifecycle_classes_extend_core_state_machine_classes():
     assert "owl#imports" not in TTL.read_text()
 
 
-@pytest.mark.spec("CONNECTOR-CONTENT-R009.2")
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.2")
 def test_ontology_states_and_transitions_equal_the_code_machine():
     t = _t()
     assert _subs(t, "DocumentLifecycleState") == {
