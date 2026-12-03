@@ -103,7 +103,7 @@ async def test_governed_source_create_and_replay_use_exact_receipt(tmp_path):
     )
     with ScriptedHttpServer(
         unknown,
-        reserved,
+        unknown,
         reserved,
         reserved,
         ScriptedResponse(body=json.dumps(receipt).encode()),
@@ -319,7 +319,7 @@ async def test_served_enterprise_write_uses_guard_and_durable_receipt(tmp_path):
         ).encode()
     )
     unknown = ScriptedResponse(body=b'{"message":{"outcome":"unknown"}}')
-    with ScriptedHttpServer(unknown, reserved, reserved, reserved, applied) as upstream:
+    with ScriptedHttpServer(unknown, unknown, reserved, reserved, applied) as upstream:
         options = HttpClientOptions(
             base_url=upstream.base_url,
             pin_egress=True,

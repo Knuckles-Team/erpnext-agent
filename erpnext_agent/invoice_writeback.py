@@ -137,8 +137,9 @@ class ERPNextInvoiceTransport:
         outcome = await self._client.reconcile(
             change.tenant_id, self._company, change.idempotency_key, invoice
         )
-        if outcome.outcome == "unknown":
-            raise OutcomeUncertainError("invoice reservation is unavailable")
+        # The SDK asks for a prior effect before it reserves the claim, so no
+        # claim yet means no prior effect; the reservation follows in
+        # prepare_writeback.
         return self._attempt(change, outcome) if outcome.outcome == "applied" else None
 
     async def apply(
