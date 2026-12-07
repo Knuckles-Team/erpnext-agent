@@ -8,12 +8,29 @@ from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
 from erpnext_agent.api_client import Api
+from erpnext_agent.instances import PREFIX, instances
 
 logger = logging.getLogger(__name__)
 
 
-def get_client(tls_profile: ResolvedTLSProfile | None = None) -> Api:
-    """Get authenticated client for erpnext_agent."""
+def get_client(
+    instance: str | None = None,
+    tls_profile: ResolvedTLSProfile | None = None,
+) -> Api:
+    """Get authenticated client for erpnext_agent.
+
+    ``instance`` names one entry of ``ERPNEXT_INSTANCES`` and resolves through
+    ``ConnectorInstances.client_for`` (CONN-ERPNEXT-AGENT-R014): each instance
+    holds its own credential, access headers, site host and TLS profile, and
+    every call builds a fresh client, so no session is shared between
+    instances. Without an instance the default instance serves the call; an
+    unknown name refuses with :class:`UnknownInstanceError`, which lists the
+    served names only. A deployment with no map keeps its single-URL
+    ``ERPNEXT_URL`` behaviour unchanged.
+    """
+    if instance is not None or setting(f"{PREFIX}_INSTANCES", ""):
+        return instances().client_for(instance)
+
     base_url = setting("ERPNEXT_URL", "")
     token = setting("ERPNEXT_TOKEN", "")
     username = setting("ERPNEXT_AGENT_USERNAME", "")

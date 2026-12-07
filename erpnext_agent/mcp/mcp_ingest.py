@@ -4,13 +4,17 @@ CONCEPT:AU-KG.ingest.enterprise-source-extractor. Wire-First: lists a Frappe Doc
 via the existing client and natively pushes the records into the knowledge graph as
 typed OWL nodes (:Customer/:Supplier/:Item/:SalesOrder/:PurchaseOrder/:Invoice/:Employee).
 Native-ingest failures propagate to the caller.
+
+CONN-ERPNEXT-AGENT-R014: the tool takes an optional ``instance`` naming one
+``ERPNEXT_INSTANCES`` entry; without it the default instance serves the call,
+and the knowledge-graph nodes are tagged with the instance name they came from.
 """
 
 from fastmcp import Context, FastMCP
-from fastmcp.dependencies import Depends
 from pydantic import Field
 
 from erpnext_agent.auth import get_client
+from erpnext_agent.instances import effective_instance
 
 
 def register_ingest_tools(mcp: FastMCP):
@@ -32,7 +36,14 @@ def register_ingest_tools(mcp: FastMCP):
                 "limit_page_length, limit_start)."
             ),
         ),
-        client=Depends(get_client),
+        instance: str | None = Field(
+            default=None,
+            description=(
+                "Name of the ERPNext instance to call (one entry of "
+                "ERPNEXT_INSTANCES); the connector's default instance when "
+                "omitted."
+            ),
+        ),
         ctx: Context | None = Field(default=None, description="MCP context"),
     ) -> dict:
         """Natively ingest an ERPNext DocType into medulla as typed nodes.
@@ -53,6 +64,9 @@ def register_ingest_tools(mcp: FastMCP):
             return {"error": "Operation failed"}
         kwargs = {k: v for k, v in kwargs.items() if v is not None}
 
+        # An unknown instance refuses here, listing the served names only.
+        client = get_client(instance)
+
         try:
             resp = client.list_documents(doctype, **kwargs)
         except Exception:  # noqa: BLE001
@@ -65,7 +79,9 @@ def register_ingest_tools(mcp: FastMCP):
         if not isinstance(records, list):
             records = [records] if records else []
 
-        result = await ingest_doctype(doctype, records)
+        result = await ingest_doctype(
+            doctype, records, instance=effective_instance(instance)
+        )
         return {"doctype": doctype, "listed": len(records), "ingested": result}
 
     return None

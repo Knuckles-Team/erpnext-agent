@@ -14,8 +14,8 @@ from typing import Any
 
 from scion_sdk.connector_identity import connector_name
 from scion_sdk.ingest import (
-    ContractSource,
     ChangeSet,
+    ContractSource,
     Document,
     Entity,
     IngestError,
@@ -338,14 +338,59 @@ async def ingest_doctype(
     doctype: str,
     records: list[dict[str, Any]],
     *,
+    instance: str | None = None,
     ingest: KnowledgeIngest | None = None,
 ) -> dict[str, int]:
     """Map a list of Frappe ``doctype`` records → typed nodes+links and ingest them.
 
     Supported doctypes: :data:`SUPPORTED_DOCTYPES`. Unsupported types fail closed.
+
+    ``instance`` names the ERPNext instance a call came from
+    (CONN-ERPNEXT-AGENT-R014): every node is tagged with its instance name and
+    its id is scoped to the instance, so two sites serving the same DocType
+    name never merge into one node.
     """
     mapper = _DOCTYPE_MAPPERS.get(doctype)
     if mapper is None:
         raise IngestError("unsupported ERPNext document type")
     entities, relationships = mapper(records or [])
+    if instance:
+        entities, relationships = _scope_to_instance(entities, relationships, instance)
     return await ingest_entities(entities, relationships, ingest=ingest)
+
+
+def _scope_to_instance(
+    entities: list[dict[str, Any]],
+    relationships: list[dict[str, Any]] | None,
+    instance: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Tag every node with its instance name and scope its id to the instance.
+
+    An unscoped id (``erpnext:customer:ACME``) upserts onto the same node when
+    two instances serve the same DocType name; scoping the id to the instance
+    (``erpnext:customer:<instance>:ACME``) keeps the mirror per site, and the
+    ``instance`` property records which site a node came from. Relationship
+    ends are rewritten to match the scoped ids.
+    """
+    scope = _slug(instance)
+
+    def scoped(node_id: Any) -> str:
+        text = str(node_id)
+        head, separator, tail = text.rpartition(":")
+        if not separator or not head or not tail:
+            return f"erpnext:{scope}:{_slug(text)}"
+        return f"{head}:{scope}:{tail}"
+
+    tagged = [
+        {**entity, "id": scoped(entity["id"]), "instance": instance}
+        for entity in entities
+    ]
+    scoped_rels = [
+        {
+            **relationship,
+            "source": scoped(relationship["source"]),
+            "target": scoped(relationship["target"]),
+        }
+        for relationship in relationships or ()
+    ]
+    return tagged, scoped_rels
