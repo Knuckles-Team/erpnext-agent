@@ -22,43 +22,42 @@ from scion_sdk.ingest import AcceptedContract, KnowledgeIngest
 from erpnext_agent.kg_ingest import CONTRACT
 
 
-class _RecordingHandler(BaseHTTPRequestHandler):
-    """Answers a Frappe Customer list and records what this listener saw."""
-
-    server_version = "FakeFrappe/1.0"
-
-    def do_GET(self):  # noqa: N802 - http.server API
-        listener: _Listener = self.server.listener  # type: ignore[attr-defined]
-        listener.requests.append({"path": self.path, "headers": dict(self.headers)})
-        body = json.dumps(
-            {
-                "data": [
-                    {
-                        "name": "ACME",
-                        "customer_name": "Acme",
-                        "customer_group": "Services",
-                    }
-                ],
-                "count": 1,
-            }
-        ).encode()
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def log_message(self, *args: Any) -> None:
-        """Silence the request log."""
-
-
 class _Listener:
     """One local fake Frappe site; records every request it served."""
 
     def __init__(self) -> None:
         self.requests: list[dict[str, Any]] = []
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), _RecordingHandler)
-        self._server.listener = self  # type: ignore[attr-defined]
+        requests = self.requests
+
+        class Handler(BaseHTTPRequestHandler):
+            """Answers a Frappe Customer list and records what this site saw."""
+
+            server_version = "FakeFrappe/1.0"
+
+            def do_GET(self):
+                requests.append({"path": self.path, "headers": dict(self.headers)})
+                body = json.dumps(
+                    {
+                        "data": [
+                            {
+                                "name": "ACME",
+                                "customer_name": "Acme",
+                                "customer_group": "Services",
+                            }
+                        ],
+                        "count": 1,
+                    }
+                ).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args: Any) -> None:
+                """Silence the request log."""
+
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
 
     @property
@@ -101,9 +100,8 @@ class _FakeTransport:
 @pytest.mark.spec("CONN-ERPNEXT-AGENT-R014")
 def test_two_instances_use_their_own_credentials_headers_and_nodes(monkeypatch):
     with _Listener() as site_a, _Listener() as site_b:
-        monkeypatch.setenv(
-            "ERPNEXT_INSTANCES",
-            json.dumps(
+        settings = {
+            "ERPNEXT_INSTANCES": json.dumps(
                 {
                     "site_a": {
                         "base_url": site_a.url,
@@ -117,8 +115,20 @@ def test_two_instances_use_their_own_credentials_headers_and_nodes(monkeypatch):
                     },
                 }
             ),
-        )
-        monkeypatch.setenv("ERPNEXT_DEFAULT_INSTANCE", "site_a")
+            "ERPNEXT_DEFAULT_INSTANCE": "site_a",
+        }
+
+        def setting(key: str, default: Any = None, cast: Any = None) -> Any:
+            return settings.get(key, default)
+
+        # The settings reader is replaced where the connector and the SDK
+        # instance map call it; the process environment is never touched.
+        for module in (
+            "erpnext_agent.auth.setting",
+            "erpnext_agent.instances.setting",
+            "scion_sdk.config.instances.setting",
+        ):
+            monkeypatch.setattr(module, setting)
 
         transport = _FakeTransport()
         service = KnowledgeIngest(transport, loop=None)
