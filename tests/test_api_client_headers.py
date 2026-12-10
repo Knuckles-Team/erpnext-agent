@@ -22,7 +22,7 @@ class _Listener:
         outer = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
-            def do_GET(self):  # noqa: N802
+            def do_GET(self):
                 outer.requests.append(dict(self.headers.items()))
                 payload = json.dumps(
                     body if body is not None else {"data": []}

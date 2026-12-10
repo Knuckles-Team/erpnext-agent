@@ -412,6 +412,26 @@ The package is fully configurable via the environment variables listed below.
 | `TLS_PROFILE` | Named `AgentConfig` transport-security profile; verification is mandatory | — |
 | `TLS_PROFILES_REF` | Runtime secret reference for the TLS profile catalog | — |
 
+### Named instances (multi-site)
+
+`ERPNEXT_INSTANCES` lets one connector process serve several ERPNext sites.
+It is a JSON object mapping an instance name to an entry holding `base_url`,
+an optional `route_host` (the site host sent as the `Host` header), optional
+`access_headers` (header name to a secret reference or literal) and an
+optional `tls_profile_ref` (a secret reference holding a TLS profile).
+`ERPNEXT_DEFAULT_INSTANCE` names the default instance; without it the first
+entry is the default. Every instance holds its own credential, access headers,
+site host and TLS profile, and no session is shared between instances. The
+ingest tool accepts an optional `instance`, and knowledge-graph nodes are
+tagged with the instance name they came from, so two sites never merge the
+same DocType name. With no map configured the connector serves its single
+`ERPNEXT_URL` deployment exactly as before.
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `ERPNEXT_INSTANCES` | JSON map of instance name to `{base_url, route_host?, access_headers?, tls_profile_ref?}` | — |
+| `ERPNEXT_DEFAULT_INSTANCE` | Instance served when a call omits `instance` | First entry |
+
 ### MCP server / transport
 | Variable | Description | Default |
 |----------|-------------|---------|

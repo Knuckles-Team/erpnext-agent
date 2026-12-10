@@ -1,4 +1,5 @@
 import json
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urljoin
 
@@ -76,6 +77,8 @@ class ApiClientBase:
         tls_profile: ResolvedTLSProfile | None = None,
         access_auth: AuthHeaderInjector | None = None,
         route_host: str | None = None,
+        headers: Mapping[str, str] | None = None,
+        tls_profile_ref: str | None = None,
     ):
         base_url = base_url.rstrip("/")
         if base_url.endswith("/api"):
@@ -84,7 +87,12 @@ class ApiClientBase:
         self.token = token
         self.username = username
         self.password = password
-        self.tls_profile = tls_profile or resolve_tls_profile("erpnext_agent")
+        # A named instance can carry its own TLS profile as a secret reference
+        # (CONN-ERPNEXT-AGENT-R014); the reference resolves through the SDK's
+        # TLS catalog like the service default.
+        self.tls_profile = tls_profile or resolve_tls_profile(
+            "erpnext_agent", profile_ref=tls_profile_ref
+        )
         self._session = self.tls_profile.configure_requests_session(requests.Session())
         # The access proxy's service-token pair and the site host travel with
         # every request, ahead of and beside the Frappe credential.
@@ -92,6 +100,12 @@ class ApiClientBase:
         if access_auth is not None:
             self._session.headers.update(access_auth.headers())
             self._access_secrets = access_auth.secrets()
+        if headers:
+            # One named instance's own access headers (CONN-ERPNEXT-AGENT-R014):
+            # they travel with every request of this client only. Their values
+            # are credentials, so they join the redaction set.
+            self._session.headers.update(headers)
+            self._access_secrets.extend(headers.values())
         if route_host is not None:
             # Validates the bare host name with an optional port.
             HttpClientOptions(base_url="https://site.invalid", route_host=route_host)
