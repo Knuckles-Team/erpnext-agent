@@ -111,14 +111,26 @@ class ApiClientBase:
             HttpClientOptions(base_url="https://site.invalid", route_host=route_host)
             self._session.headers["Host"] = route_host
 
+        # Per-request auth state (the token is never stored in session
+        # headers, so a headers dump cannot leak it). The defaults keep the
+        # no-token paths (basic auth, access-header injection) working.
+        self._static_token = False
+        self._token_auth_prefix = ""
+        self._token_value = ""
+
         if token:
+            # Store token securely (not in session headers to prevent accidental logging)
             if not token.startswith("Bearer ") and not token.startswith("token "):
                 if ":" in token:
-                    self._session.headers.update({"Authorization": f"token {token}"})
+                    self._token_auth_prefix = "token "
+                    self._token_value = token
                 else:
-                    self._session.headers.update({"Authorization": f"Bearer {token}"})
+                    self._token_auth_prefix = "Bearer "
+                    self._token_value = token
             else:
-                self._session.headers.update({"Authorization": token})
+                self._token_auth_prefix = ""
+                self._token_value = token
+            self._static_token = True
         elif username and password:
             self._session.auth = (username, password)
 
@@ -147,16 +159,30 @@ class ApiClientBase:
 
         if files is None:
             headers = {"Content-Type": "application/json"}
+            if self._static_token:
+                auth_val = f"{self._token_auth_prefix}{self._token_value}"
+                headers["Authorization"] = auth_val
             response = self._session.request(
                 method=method,
                 url=url,
                 headers=headers,
                 params=params,
                 json=data,
+                timeout=30,
             )
         else:
+            headers = {}
+            if self._static_token:
+                auth_val = f"{self._token_auth_prefix}{self._token_value}"
+                headers["Authorization"] = auth_val
             response = self._session.request(
-                method=method, url=url, params=params, data=data, files=files
+                method=method,
+                url=url,
+                params=params,
+                data=data,
+                files=files,
+                headers=headers,
+                timeout=30,
             )
 
         if response.status_code >= 400:
