@@ -1,0 +1,47 @@
+{
+  "topic": "erpnext-agent — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "ERPNext and Frappe Framework enterprise resources planner."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "erpnext-agent serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Built with the highest architectural standards, incorporating dynamic facades, custom API routing, and FastMCP tool decoration."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "FastMCP Declarative Tools: Fast, native schema registration with full inline validation."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "Scion SDK core dependency (medulla)."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "A local template is provided inside .env.example."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Battle-Tested Resilience: Out-of-the-box credential authentication, connection polling, and request retry strategies."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "This MCP server supports dynamic toolset selection and visibility filtering at runtime."
+    }
+  ]
+}
