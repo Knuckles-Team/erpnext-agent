@@ -19,3 +19,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T013 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R010 The surface is complete: contracts, agent-definition prompts, session skill.
 - [x] T014 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R011 Pack extends only the core ontology.
 - [ ] T015 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R012 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T016 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R013 Commit the narration source (docs/video/script.json + scene.json) and the scene content digest record.
+- [ ] T017 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R014 Bind the contract test, embed the video by release asset URL in README.md and keep the digest record in step with the sources.
