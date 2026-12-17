@@ -72,10 +72,24 @@ python -c "import erpnext_agent; print(erpnext_agent.__version__)"
 ### Optional transactional invoice app
 
 Invoice creation through the enterprise interchange requires the optional
-`scion_erp_guard` app installed on the Frappe site. Installing the MCP package
-alone does not install a Frappe app. The site operator installs the standalone `frappe_app` package in
-the site's Frappe environment, adds `scion_erp_guard` to the bench app list,
-and runs `bench --site <site> install-app scion_erp_guard`. The operator must
+`scion_erp_guard` app installed on the Frappe site. The app is its own package,
+`scion-erp-guard`, built from the `frappe_app` directory of this repository and
+released in the same run and at the same version as `erpnext-agent`, before it.
+Installing the MCP package alone does not install a Frappe app: `erpnext-agent`
+requires `scion-erp-guard` only for the request binding it shares with the
+app, and does not put the Frappe app on any site.
+
+On the MCP host, `pip install erpnext-agent` installs both packages. On the
+Frappe machine, the site operator installs only the guard, at the same version
+as the connector:
+
+```bash
+pip install "scion-erp-guard==<connector version>"
+bench --site <site> install-app scion_erp_guard
+```
+
+The operator adds `scion_erp_guard` to the bench app list first. The operator
+must
 also configure the site setting `scion_invoice_tenant_bindings`: a mapping from
 each authorized Frappe API user to exactly one tenant identifier. Missing or
 mismatched bindings refuse the call. The user still needs ERPNext permissions
