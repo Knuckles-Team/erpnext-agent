@@ -34,6 +34,31 @@ The `erpnext-mcp` server serves its packaged skills, prompts and ontology to any
 - If `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R002` is not met, its proving test fails: resolve the ontology classes for supplier, item, purchase order and customer.
 - If `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R011` is not met, its proving test fails: pack extends only the core ontology.
 
+## Cross-connector use cases
+
+The erpnext connector's served record classes join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read.
+
+### CQ-1 Which served supplier records do the fleet's supply-chain queries cover?
+
+- Join keys: the venue's Supplier entity identity to the core:Supplier catalog it maps onto (the declared federation mapping), and to the items it supplies.
+- OWL: the federation maps the venue entity "Supplier" onto core:Supplier (vg:authorityFor); erpx:Item rdfs:subClassOf core:SupplyChainItem.
+- SHACL: every served supplier record resolves to core:Supplier through the declared federation mapping.
+- UQL: SELECT ?s WHERE { ?s a core:Supplier }.
+
+### CQ-2 Which served sales invoice records do the fleet's billing and tax queries cover?
+
+- Join keys: the served Sales Invoice identity to the core:Document catalog it rolls up onto, and to the customer it is billed to.
+- OWL: erpx:SalesInvoice rdfs:subClassOf erpx:Invoice; erpx:Invoice rdfs:subClassOf core:Document; the federation maps the venue entity "Customer" onto core:Customer.
+- SHACL: every served sales invoice resolves to core:Document and its billed customer resolves to core:Customer.
+- UQL: SELECT ?inv WHERE { ?inv a erpx:SalesInvoice }.
+
+### CQ-3 Which served stock records do the fleet's inventory queries cover?
+
+- Join keys: the served Stock Entry identity to the item it moves and the core:Document catalog it rolls up onto.
+- OWL: erpx:StockEntry rdfs:subClassOf core:Document; the federation maps the venue entity "Stock Entry" onto erpx:StockEntry; erpx:Item rdfs:subClassOf core:SupplyChainItem.
+- SHACL: every served stock entry names a served item that resolves to core:SupplyChainItem.
+- UQL: SELECT ?se WHERE { ?se a erpx:StockEntry }.
+
 ## Requirements
 
 - **FR-001**: Default content. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R001`.
