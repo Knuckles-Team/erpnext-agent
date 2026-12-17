@@ -20,3 +20,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T014 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R011 Pack extends only the core ontology.
 - [ ] T015 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R012 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [ ] T016 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R013 Build the Frappe guard app as its own distribution released before the connector, keep the connector wheel to its own package and bind the wheel test.
+- [ ] T017 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R014 ERPNext Business Onboarding Agent agent.
+- [ ] T018 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R015 ERPNext ERP Operator agent.
+- [ ] T019 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R016 Erpnext-Mcp Operator agent.
+- [ ] T020 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R017 ERPNext HR Manager agent.
+- [ ] T021 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R018 ERPNext Sales Representative agent.

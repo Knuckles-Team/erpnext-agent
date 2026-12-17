@@ -60,6 +60,11 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 2. `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R002`: `erpnext_agent/connector_sources.py` `SCHEMA_MAPPINGS` maps the Supplier, Item, PurchaseOrder and Customer doctypes to the medulla core classes Supplier, SupplyChainItem, PurchaseOrder and Customer; the consumer is MEDULLA-CQ-XSRC-R002.7.
 3. `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R008`: the `scion_sdk.prompt_providers` entry point (`erpnext-agent = erpnext_agent.prompts`) serves each JSON prompt under erpnext_agent/prompts/ as an MCP prompt whose text is `instructions.core_directive` (scion_sdk.mcp._content_prompts); erpnext_agent/ontology/surface.ttl links the prompt to its skills and tools by feature.
 4. `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009`: the `scion_sdk.ontology_providers` entry point federates erpnext_agent/ontology/lifecycle.ttl with the other ontology files; the same entry point serves surface.ttl, and the SDK serves the amended skills and the `erp_operator` prompt.
+5. `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R014`: MCP `prompts/list` -> `erpnext_agent/prompts/business_onboarding.json` served by the SDK from the package.
+6. `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R015`: MCP `prompts/list` -> `erpnext_agent/prompts/erp_operator.json` served by the SDK from the package.
+7. `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R016`: MCP `prompts/list` -> `erpnext_agent/prompts/erpnext-mcp-operator.json` served by the SDK from the package.
+8. `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R017`: MCP `prompts/list` -> `erpnext_agent/prompts/hr_manager.json` served by the SDK from the package.
+9. `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R018`: MCP `prompts/list` -> `erpnext_agent/prompts/sales_rep.json` served by the SDK from the package.
 
 ## Cross-repo seams
 

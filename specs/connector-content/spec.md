@@ -47,12 +47,22 @@ The `erpnext-mcp` server serves its packaged skills, prompts and ontology to any
 - **FR-010**: The surface is complete. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R010`.
 - **FR-009**: The document lifecycle machine is described in the ontology. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009`, `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.1`, `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.2`, `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.3`.
 - **FR-011**: Pack extends only the core ontology. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R011`.
+- **FR-012**: ERPNext Business Onboarding Agent agent. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R014`.
+- **FR-013**: ERPNext ERP Operator agent. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R015`.
+- **FR-014**: Erpnext-Mcp Operator agent. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R016`.
+- **FR-015**: ERPNext HR Manager agent. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R017`.
+- **FR-016**: ERPNext Sales Representative agent. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R018`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R001`.
 - **SC-002**: Resolve the ontology classes for supplier, item, purchase order and customer. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R002`.
 - **SC-011**: No pack term redeclares a core term and no retired IRI base remains. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R011`.
+- **SC-012**: The prompt `business_onboarding` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R014`.
+- **SC-013**: The prompt `erp_operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R015`.
+- **SC-014**: The prompt `erpnext-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R016`.
+- **SC-015**: The prompt `hr_manager` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R017`.
+- **SC-016**: The prompt `sales_rep` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R018`.
 
 ## Assumptions
 
@@ -74,3 +84,8 @@ The `erpnext-mcp` server serves its packaged skills, prompts and ontology to any
 | FR-009 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009`, `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.1`, `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.2`, `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.3` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
 | FR-010 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R010` | [plan.md](plan.md) | T-012 | [test-spec.md](test-spec.md) |
 | FR-011 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R011` | [plan.md](plan.md) | T-013 | [test-spec.md](test-spec.md) |
+| FR-012 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R014` | [plan.md](plan.md) | T-014 | [test-spec.md](test-spec.md) |
+| FR-013 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R015` | [plan.md](plan.md) | T-015 | [test-spec.md](test-spec.md) |
+| FR-014 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R016` | [plan.md](plan.md) | T-016 | [test-spec.md](test-spec.md) |
+| FR-015 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R017` | [plan.md](plan.md) | T-017 | [test-spec.md](test-spec.md) |
+| FR-016 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R018` | [plan.md](plan.md) | T-018 | [test-spec.md](test-spec.md) |

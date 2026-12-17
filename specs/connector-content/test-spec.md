@@ -17,6 +17,11 @@ Governing spec: [spec.md](spec.md).
 | T-011 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009.3` | `tests/test_workflow_content.py::test_lifecycle_guidance_names_amend_and_every_refusal_reason` | The surface, three skills and the prompt name the amend tool and the seven reasons; every tool is served. |
 | T-012 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R010` | `tests/test_surface_contracts.py::test_every_served_tool_has_a_tool_use_contract_and_a_prompt_link` | Every served tool has a contract and a link; every prompt is an agent definition; the session skill is linked. |
 | T-013 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R011` | `tests/test_pack_extends_core.py` | No core term is redeclared and no retired IRI base remains. |
+| T-014 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R014` | `tests/test_agent_rows.py` | The prompt `business_onboarding` has exactly one row and the row names only tools the prompt holds. |
+| T-015 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R015` | `tests/test_agent_rows.py` | The prompt `erp_operator` has exactly one row and the row names only tools the prompt holds. |
+| T-016 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R016` | `tests/test_agent_rows.py` | The prompt `erpnext-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-017 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R017` | `tests/test_agent_rows.py` | The prompt `hr_manager` has exactly one row and the row names only tools the prompt holds. |
+| T-018 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R018` | `tests/test_agent_rows.py` | The prompt `sales_rep` has exactly one row and the row names only tools the prompt holds. |
 
 ## Row test entries
 
