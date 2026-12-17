@@ -39,6 +39,33 @@ Example agent prompts:
 A refused call returns the server's reason, for example
 `API error: 417 LinkValidationError: Could not find Customer: X`.
 
+## Named instances (several sites)
+
+`ERPNEXT_INSTANCES` lets one connector process serve several ERPNext sites. It is a
+JSON object that maps an instance name to an entry with these keys:
+
+| Key | Required | Meaning |
+|-----|----------|---------|
+| `base_url` | yes | Address of the site. |
+| `route_host` | no | The site host, sent as the `Host` header. |
+| `access_headers` | no | Header name mapped to a secret reference or a literal value. |
+| `tls_profile_ref` | no | A secret reference that holds a TLS profile. |
+
+```json
+{
+  "main": {"base_url": "https://erp.example.com"},
+  "branch": {"base_url": "https://erp-gateway.example.com", "route_host": "branch.example.com"}
+}
+```
+
+`ERPNEXT_DEFAULT_INSTANCE` names the default instance; without it the first entry is
+the default, and a call that omits `instance` is served by it. Every instance holds its
+own credential, access headers, site host and TLS profile, and no session is shared
+between instances. The ingest tool accepts an optional `instance`, and knowledge-graph
+nodes are tagged with the instance name they came from, so two sites never merge the
+same DocType name. With no map configured the connector serves its single `ERPNEXT_URL`
+deployment and nodes stay untagged.
+
 ## As a Python API
 
 `Api` is a tolerant `requests`-based REST/RPC facade. Build one directly, or use
