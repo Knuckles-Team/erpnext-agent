@@ -284,7 +284,8 @@ def test_served_tools_refuse_illegal_moves_with_zero_write_requests(
             monkeypatch,
             fake,
             tool,
-            {"doctype": "Sales Invoice", "name": "SINV-1"},
+            {"doctype": "Sales Invoice", "name": "SINV-1"}
+            | ({"confirm": True} if tool == "erpnext_cancel_document" else {}),
         )
     assert "STATE_TRANSITION_REFUSED" in str(err.value)
     assert fake.writes == []
