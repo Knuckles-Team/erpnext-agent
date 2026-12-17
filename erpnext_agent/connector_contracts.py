@@ -2869,7 +2869,9 @@ ROLES = (
 #: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
 #: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
 EFFECTS = {
-    "erpnext_submit_salary_slips": "destructive",
-    "erpnext_submit_document": "destructive",
     "erpnext_ingest": "write",
+    "erpnext_make_customer_from_lead": "write",
+    "erpnext_make_customer_from_opportunity": "write",
+    "erpnext_submit_document": "destructive",
+    "erpnext_submit_salary_slips": "destructive",
 }
