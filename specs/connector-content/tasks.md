@@ -25,3 +25,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T019 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R016 Erpnext-Mcp Operator agent.
 - [ ] T020 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R017 ERPNext HR Manager agent.
 - [ ] T021 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R018 ERPNext Sales Representative agent.
+- [ ] T022 [US1] CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R019 Every hand-written tool states its effect: read, write or destructive.
