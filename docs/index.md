@@ -1,16 +1,23 @@
-# erpnext-agent
+# ERPNext
 
-ERPNext and Frappe **REST/RPC API + MCP Server** for the scion-sdk ecosystem
-— a typed, deterministic tool surface over the ERPNext / Frappe business platform.
+Connects to ERPNext: list employees, leads and salary slips, check leave balances, create payroll entries, and approve leave applications.
 
-!!! info "Official documentation"
-    This site is the canonical reference for `erpnext-agent`, maintained alongside
-    every release.
+**Ask your agent**
 
-[![PyPI](https://img.shields.io/pypi/v/erpnext-agent)](https://pypi.org/project/erpnext-agent/)
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-[![License](https://img.shields.io/pypi/l/erpnext-agent)](https://github.com/Knuckles-Team/erpnext-agent/blob/main/LICENSE)
-[![GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/Knuckles-Team/erpnext-agent)
+- How many employees work in the sales department?
+- What leave balance is left for each employee?
+- Are the salary slips ready for this month?
+
+**Use it through Arbora.** Connect your assistant once with `arbora plugin install --harness <your harness>`,
+then ask in plain words, or look for its tools with `find(intent="ERPNext tools")`. [How to use Arbora](/use/).
+
+**Install it on its own**
+
+```
+pip install erpnext-agent
+```
+
+**What needs your approval.** Anything that changes data asks first, for example `erpnext_add_employee_checkin`, `erpnext_add_holiday_list_weekly_offs`, `erpnext_allocate_leave`, `erpnext_amend_document`.
 
 ## Overview
 

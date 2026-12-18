@@ -1,4 +1,7 @@
 # Erpnext MCP
+
+[![Pages](https://img.shields.io/badge/pages-knuckles--team.github.io/erpnext--agent-blue)](https://knuckles-team.github.io/erpnext-agent/) [![Canopy](https://img.shields.io/badge/canopy-erpnext--agent-green)](https://knuckles-team.github.io/architecture/#repo=erpnext-agent) [![Org](https://img.shields.io/badge/org-knuckles--team-lightgrey)](https://knuckles-team.github.io/)
+
 ## MCP
 
 ![PyPI - Version](https://img.shields.io/pypi/v/erpnext-agent)
