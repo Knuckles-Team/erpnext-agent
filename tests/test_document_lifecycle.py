@@ -284,9 +284,27 @@ def test_served_tools_refuse_illegal_moves_with_zero_write_requests(
             monkeypatch,
             fake,
             tool,
-            {"doctype": "Sales Invoice", "name": "SINV-1"},
+            {
+                "doctype": "Sales Invoice",
+                "name": "SINV-1",
+                # only the destructive cancel carries the confirmation
+                **({"confirm": True} if tool == "erpnext_cancel_document" else {}),
+            },
         )
     assert "STATE_TRANSITION_REFUSED" in str(err.value)
+    assert fake.writes == []
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R011.6")
+def test_served_cancel_without_confirmation_is_refused_with_zero_writes(monkeypatch):
+    fake = FakeFrappe([_doc(1)])
+    result = _call(
+        monkeypatch,
+        fake,
+        "erpnext_cancel_document",
+        {"doctype": "Sales Invoice", "name": "SINV-1"},
+    )
+    assert result.structured_content["cancelled"] is True
     assert fake.writes == []
 
 
