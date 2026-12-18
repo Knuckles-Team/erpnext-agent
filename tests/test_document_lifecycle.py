@@ -248,7 +248,8 @@ def test_no_module_outside_lifecycle_compares_docstatus_with_an_integer():
         assert not pattern2.search(text), path
 
 
-def _call(monkeypatch, fake, tool, args):
+def _call(monkeypatch, fake, tool, args, approval_verifier=None):
+    """Serve the tool; with a verifier the call carries an approval bound to it."""
     from scion_sdk.connector import build_server
 
     monkeypatch.setenv("ERPNEXT_URL", "https://service.invalid")
@@ -258,7 +259,11 @@ def _call(monkeypatch, fake, tool, args):
 
     async def run():
         async with Client(mcp) as client:
-            return await client.call_tool(tool, args)
+            meta = None
+            if approval_verifier is not None:
+                reference = approval_verifier.issue(tool, args)
+                meta = {"arbora/approval_ref": reference}
+            return await client.call_tool(tool, args, meta=meta)
 
     return asyncio.run(run())
 
@@ -276,7 +281,7 @@ def _call(monkeypatch, fake, tool, args):
     ],
 )
 def test_served_tools_refuse_illegal_moves_with_zero_write_requests(
-    monkeypatch, tool, docstatus
+    monkeypatch, approval_verifier, tool, docstatus
 ):
     fake = FakeFrappe([_doc(docstatus)])
     with pytest.raises((ToolError, Exception)) as err:
@@ -290,34 +295,83 @@ def test_served_tools_refuse_illegal_moves_with_zero_write_requests(
                 # only the destructive cancel carries the confirmation
                 **({"confirm": True} if tool == "erpnext_cancel_document" else {}),
             },
+            approval_verifier,
         )
     assert "STATE_TRANSITION_REFUSED" in str(err.value)
     assert fake.writes == []
 
 
 @pytest.mark.spec("CONN-ERPNEXT-AGENT-R011.6")
-def test_served_cancel_without_confirmation_is_refused_with_zero_writes(monkeypatch):
+def test_served_cancel_without_confirmation_is_refused_with_zero_writes(
+    monkeypatch, approval_verifier
+):
     fake = FakeFrappe([_doc(1)])
     result = _call(
         monkeypatch,
         fake,
         "erpnext_cancel_document",
         {"doctype": "Sales Invoice", "name": "SINV-1"},
+        approval_verifier,
     )
     assert result.structured_content["cancelled"] is True
     assert fake.writes == []
 
 
 @pytest.mark.spec("CONN-ERPNEXT-AGENT-R011.6")
-def test_served_submit_of_a_draft_reaches_the_server_once(monkeypatch):
+def test_served_submit_of_a_draft_reaches_the_server_once(
+    monkeypatch, approval_verifier
+):
     fake = FakeFrappe([_doc(0)])
     _call(
         monkeypatch,
         fake,
         "erpnext_submit_document",
         {"doctype": "Sales Invoice", "name": "SINV-1"},
+        approval_verifier,
     )
     assert len(fake.writes) == 1
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R011.6")
+@pytest.mark.parametrize("tool", ["erpnext_submit_document", "erpnext_cancel_document"])
+def test_served_submit_and_cancel_refuse_without_an_approval(monkeypatch, tool):
+    fake = FakeFrappe([_doc(0 if tool == "erpnext_submit_document" else 1)])
+    with pytest.raises(Exception, match="approval_required"):
+        _call(
+            monkeypatch,
+            fake,
+            tool,
+            {"doctype": "Sales Invoice", "name": "SINV-1", "confirm": True},
+        )
+    assert fake.writes == []
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R011.6")
+def test_an_approval_for_another_document_does_not_unlock_the_submit(
+    monkeypatch, approval_verifier
+):
+    from scion_sdk.connector import build_server
+
+    monkeypatch.setenv("ERPNEXT_URL", "https://service.invalid")
+    monkeypatch.setenv("AUTH_TYPE", "none")
+    fake = FakeFrappe([_doc(0)])
+    monkeypatch.setattr(Api, "request", lambda self, *a, **k: fake(*a, **k))
+    _, mcp = build_server("erpnext_agent", command_args=["--transport", "stdio"])
+    reference = approval_verifier.issue(
+        "erpnext_submit_document", {"doctype": "Sales Invoice", "name": "SINV-2"}
+    )
+
+    async def run():
+        async with Client(mcp) as client:
+            await client.call_tool(
+                "erpnext_submit_document",
+                {"doctype": "Sales Invoice", "name": "SINV-1"},
+                meta={"arbora/approval_ref": reference},
+            )
+
+    with pytest.raises(Exception, match="approval_unbound"):
+        asyncio.run(run())
+    assert fake.writes == []
 
 
 @pytest.mark.spec("CONN-ERPNEXT-AGENT-R011.6")
@@ -419,17 +473,3 @@ def test_governed_writeback_refuses_illegal_move_and_stale_modified_with_zero_ap
 
     attempt(sink, "Draft", "Submit", {"is_submittable": True})
     assert sink.calls == [False]
-
-
-@pytest.fixture(autouse=True)
-def _door_approves_destructive_calls(monkeypatch):
-    """The door's approval reference rides on every call; these tests exercise the tools' own refusals."""
-    from fastmcp import Client
-
-    original = Client.call_tool
-
-    async def approved(self, name, arguments=None, **kwargs):
-        kwargs["meta"] = {"arbora/approval_ref": "test", **(kwargs.get("meta") or {})}
-        return await original(self, name, arguments, **kwargs)
-
-    monkeypatch.setattr(Client, "call_tool", approved)
