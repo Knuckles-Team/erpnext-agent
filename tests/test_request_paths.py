@@ -134,24 +134,28 @@ def test_the_served_method_call_reaches_only_a_method(monkeypatch, sent) -> None
 
 @pytest.mark.spec("CONN-ERPNEXT-AGENT-R020")
 def test_no_other_code_puts_an_argument_into_an_address() -> None:
+    """A known place is its file, function and argument; a second one in it is found too."""
     allowed = {"_segment", "_method_name"}
     found = []
-    root = Path(erpnext_agent.__file__).parent
-    for file in sorted(root.rglob("*.py")):
-        for node in ast.walk(ast.parse(file.read_text())):
-            if not isinstance(node, ast.JoinedStr):
-                continue
+
+    def visit(node: ast.AST, file: str, function: str) -> None:
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            function = node.name
+        if isinstance(node, ast.JoinedStr):
             text = "".join(
                 str(part.value)
                 for part in node.values
                 if isinstance(part, ast.Constant)
             )
-            if "/api/" not in text:
-                continue
-            for part in node.values:
+            for part in node.values if "/api/" in text else ():
                 if isinstance(part, ast.FormattedValue):
                     value = ast.unparse(part.value)
                     fixed = value.rpartition(".")[2].isupper()
                     if value.partition("(")[0] not in allowed and not fixed:
-                        found.append(f"{file.name} {value}")
-    assert found == ["invoice_guard_client.py method"]
+                        found.append(f"{file} {function} {value}")
+        for child in ast.iter_child_nodes(node):
+            visit(child, file, function)
+
+    for path in sorted(Path(erpnext_agent.__file__).parent.rglob("*.py")):
+        visit(ast.parse(path.read_text()), path.name, "")
+    assert found == ["invoice_guard_client.py _post method"]
