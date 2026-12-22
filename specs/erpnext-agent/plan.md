@@ -87,9 +87,21 @@ Types: `DocumentState` (StrEnum, three members), `DocumentEvent` (StrEnum, four 
 - State. None.
 - Environment. None. The pin is package metadata, not environment code.
 
+### Won work from another customer system becomes a customer and a quotation (CONN-ERPNEXT-AGENT-R016)
+
+- **Owner:** this connector; the change sits in `erpnext_agent/lifecycle.py`, `erpnext_agent/mcp/mcp_handoff.py` (new).
+- **Cohesion:** one module `erpnext_agent/mcp/mcp_handoff.py`, existing client methods, no state.
+- **Dependency direction:** The tools call the client methods, and the client calls the SDK transport. Nothing imports another connector.
+- **Interface depth:** 4 rows, each with one small tool contract or one packaged file. Call sites: the served tools and their tests.
+- **Special cases:** None beyond the typed refusals of the rows.
+- **State:** None. The upstream system holds every record.
+- **Environment:** Offline tests with recorded answers; one live read needs the settings of the connector.
+
 ## Phase 2: Task approach
 
 `tasks.md` holds one task line per row, producer first.
+
+The tasks of `CONN-ERPNEXT-AGENT-R016` follow the row order: declaration first, tools next, the packaged prompt last.
 
 ## Complexity Tracking
 
@@ -112,6 +124,8 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 9. `CONN-ERPNEXT-AGENT-R009`: the erpnext-mcp console script loads erpnext_agent:connector, and the SDK tool surface registers one typed tool per public method of Api, which inherits ApiCrm (erpnext_agent/api/api_client_crm.py); mapped drafts come from frappe.model.mapper.make_mapped_doc and are saved through /api/resource.
 10. `CONN-ERPNEXT-AGENT-R010`: the erpnext-mcp console script loads erpnext_agent:connector, and the SDK tool surface registers the onboarding tools from Api, which inherits ApiOnboarding (erpnext_agent/api/api_client_onboarding.py); plan, apply and verify call erpnext_agent.onboarding over the typed client.
 11. `CONN-ERPNEXT-AGENT-R011`: the erpnext-mcp console script loads erpnext_agent:connector, whose SDK tool surface registers `erpnext_submit_document`, `erpnext_cancel_document` and `erpnext_amend_document` from `Api` (erpnext_agent/api/api_client_resource.py:103,117); each calls `transition` (erpnext_agent/lifecycle.py) before `ApiClientBase.request`.
+
+The rows of `CONN-ERPNEXT-AGENT-R016` start at the host call, reach the served tool and end at the client method that each row names.
 
 ## Cross-repo seams
 

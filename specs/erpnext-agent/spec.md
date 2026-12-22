@@ -16,6 +16,8 @@ The version the `erpnext_agent` package reports at runtime (`erpnext_agent.__ver
 | --- | --- | --- |
 | `CONN-ERPNEXT-AGENT-R001` | Connector reports its released version: `__version__` equals the `pyproject.toml` version, and the version bump tool updates both together. | `tests/test_version.py` |
 
+- **FR-012**: A handoff record becomes one customer and one draft quotation. Rows: `CONN-ERPNEXT-AGENT-R016`.
+
 ## Boundaries
 
 The connector contract, certification and transport rules belong to scion-sdk. Release publication belongs to the repository pipeline.
@@ -43,6 +45,15 @@ The version the `erpnext_agent` package reports at runtime (`erpnext_agent.__ver
 5. **Given** the connector is configured, **When** the behaviour of row `CONN-ERPNEXT-AGENT-R009` (every CRM operation is its own typed tool) is exercised, **Then** `tests/test_crm_operations.py::test_lead_capture_update_qualify_and_list`.
 6. **Given** the connector is configured, **When** the behaviour of row `CONN-ERPNEXT-AGENT-R010` (business onboarding is validated, dry-run first, idempotent and verified) is exercised, **Then** `tests/test_business_onboarding.py::test_plan_validates_inputs_against_the_server`.
 
+### User Story 2 - Bill work that was won elsewhere (Priority: P2)
+
+A person turns a won opportunity of the customer system into a quotation without typing it again.
+
+**Acceptance Scenarios**:
+
+1. **Given** a handoff record, **When** the customer tool runs twice, **Then** one customer exists (`CONN-ERPNEXT-AGENT-R016.1`).
+2. **Given** an unknown item code, **When** the quotation is created, **Then** it refuses and names the line (`CONN-ERPNEXT-AGENT-R016.2`).
+
 ### Edge Cases
 
 - If `CONN-ERPNEXT-AGENT-R001` is not met, its proving test fails: connector reports its released version.
@@ -51,6 +62,7 @@ The version the `erpnext_agent` package reports at runtime (`erpnext_agent.__ver
 - If `CONN-ERPNEXT-AGENT-R008` is not met, its proving test fails: every HR operation is its own typed tool.
 - If `CONN-ERPNEXT-AGENT-R009` is not met, its proving test fails: every CRM operation is its own typed tool.
 - If `CONN-ERPNEXT-AGENT-R010` is not met, its proving test fails: business onboarding is validated, dry-run first, idempotent and verified.
+- The person already exists as a customer without the reference: the tool returns `POSSIBLE_DUPLICATE` (`CONN-ERPNEXT-AGENT-R016.1`).
 
 ## Requirements
 
@@ -75,6 +87,7 @@ The version the `erpnext_agent` package reports at runtime (`erpnext_agent.__ver
 - **SC-008**: `tests/test_hr_operations.py::test_employee_master_hire_update_list_and_relieve` and the other bound tests of the row pass. Rows: `CONN-ERPNEXT-AGENT-R008`.
 - **SC-009**: `tests/test_crm_operations.py::test_lead_capture_update_qualify_and_list` and the other bound tests of the row pass. Rows: `CONN-ERPNEXT-AGENT-R009`.
 - **SC-010**: `tests/test_business_onboarding.py::test_plan_validates_inputs_against_the_server` and the other bound tests of the row pass. Rows: `CONN-ERPNEXT-AGENT-R010`.
+- **SC-011**: No handoff creates a second customer or a submitted document. Rows: `CONN-ERPNEXT-AGENT-R016.1`, `CONN-ERPNEXT-AGENT-R016.2`.
 
 ## Assumptions
 

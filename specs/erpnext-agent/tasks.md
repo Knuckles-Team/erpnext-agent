@@ -26,6 +26,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T020 [US1] CONN-ERPNEXT-AGENT-R013 Access-proxy service token and site host reach every request.
 - [ ] T021 [US1] CONN-ERPNEXT-AGENT-R014 Named ERPNext instances in one process.
 - [x] T022 [US1] CONN-ERPNEXT-AGENT-R015 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
+- [ ] T023 [US1] CONN-ERPNEXT-AGENT-R016.1 A customer comes from a handoff once
+- [ ] T024 [US1] CONN-ERPNEXT-AGENT-R016.2 The quotation starts as a draft
+- [ ] T025 [US1] CONN-ERPNEXT-AGENT-R016.3 Quotation to invoice goes through the document lifecycle
+- [ ] T026 [US1] CONN-ERPNEXT-AGENT-R016.4 The sales prompt covers the handoff
 - [x] T027 [US1] CONN-ERPNEXT-AGENT-R018 Declare the effect of every tool and bind the reviewed list.
 - [x] T028 [US1] CONN-ERPNEXT-AGENT-R019 Bind the onboarding and the setup wizard to the digest of the approved plan.
 - [x] T029 [US1] CONN-ERPNEXT-AGENT-R020 Keep every document type and name one path segment and take only a dotted method name.
