@@ -27,6 +27,7 @@ Rejected → submitted.
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Balance too low | The request exceeds the allocation and the type disallows negative balance | Refuse the request, or add an allocation with `erpnext_allocate_leave` if the HR manager approves |
 | Leave type missing | No `Leave Type` record exists | Create it with `erpnext_create_leave_type` and allocate leave again |
 | Decision without authority | The caller is not the named leave approver or HR manager | Stop and ask the approver, then call `erpnext_approve_leave_application` or `erpnext_reject_leave_application` on their instruction |

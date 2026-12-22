@@ -27,6 +27,7 @@ Lead → Opportunity → Quotation (→ erpnext-order-to-cash).
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Duplicate lead | The prospect already exists | Use the lead returned by `erpnext_search_link` `Lead` and skip `erpnext_create_lead` |
 | Unknown sales stage or type | The stage or type does not exist in ERPNext | Read `erpnext_list_sales_stages` or `erpnext_list_opportunity_types` and create the missing one with `erpnext_create_sales_stage` or `erpnext_create_opportunity_type` |
 | `erpnext_declare_opportunity_lost` refused | A `lost_reasons` entry does not exist | Create it with `erpnext_create_opportunity_lost_reason` and declare the loss again |

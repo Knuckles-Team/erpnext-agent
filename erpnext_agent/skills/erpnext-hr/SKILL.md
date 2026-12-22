@@ -28,6 +28,7 @@ for an `hrms` entry before using them.
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Leave or salary tool not available | `hrms` is not installed on the site | Limit the work to Employee, Department, Designation and Holiday List records and report the missing app |
 | Duplicate employee created | The search step was skipped | Search with `erpnext_search_link` `Employee` first and update the existing record |
 | Department not found | Departments are per company and named `<department> - <abbr>` | Create it with `erpnext_create_department` using that name and retry the change |

@@ -38,6 +38,7 @@ items, prices, taxes and links carry over and the chain stays traceable.
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | `LinkValidationError` | A linked record such as the customer does not exist | Fix the field the error names, creating the master with `erpnext_create_document` if needed, and resubmit |
 | `STATE_TRANSITION_REFUSED` with `HasSubmittedLinks` | Linked documents are still submitted | Cancel the payment, then the invoice, then the order with `erpnext_cancel_document` |
 | `StaleDocument` | The cancel used an old `modified` stamp | Re-read the document with `erpnext_get_document` and pass its current `modified` to `erpnext_cancel_document` |

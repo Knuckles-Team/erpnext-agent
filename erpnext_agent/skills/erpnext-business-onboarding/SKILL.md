@@ -27,6 +27,7 @@ drives every step: [the onboarding spec](references/onboarding-spec.yaml).
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | `valid` is false | An input is unknown or missing, for example country, currency, time zone or chart template | Fix each item listed in `errors`, using `erpnext_list_timezones` or `erpnext_search_link` for valid values, and plan again |
 | Apply refused | `confirm` was not set to true or the plan was not approved | Show the plan to the owner and call `erpnext_apply_business_onboarding` again with `confirm` true after approval |
 | Verify reports `missing` steps | A record was not created or differs from the spec | Correct the matching section of the spec and call `erpnext_apply_business_onboarding` with `confirm` true again, which only touches pending steps |

@@ -25,6 +25,7 @@ metadata:
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Refused as unauthenticated on a token deployment | Token deployments do not use login | Do not call `erpnext_login`, and report the refusal to the requester |
 | Wrong user returned | A different account is logged in | Call `erpnext_logout` and log in again with the account the requester named |
 | Login rejected | The password is wrong | Ask the requester to supply credentials through their secret store, without echoing them, and call `erpnext_login` with the corrected value |

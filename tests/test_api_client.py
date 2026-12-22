@@ -100,7 +100,7 @@ def test_auth_and_version_methods():
         )
 
         client.logout()
-        mock_request.assert_called_with("GET", "/api/method/logout")
+        mock_request.assert_called_with("POST", "/api/method/logout")
 
         client.get_logged_user()
         mock_request.assert_called_with(

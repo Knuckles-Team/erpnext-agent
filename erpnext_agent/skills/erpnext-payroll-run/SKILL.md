@@ -32,6 +32,7 @@ owner approves payroll on real employees.
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | `erpnext_fill_payroll_employees` refused | No employee has an active assignment for the period | Create the assignment with `erpnext_assign_salary_structure` with a `from_date` inside the period and fill again |
 | Payroll payable account or cost center unknown | The wrong ledger or cost center was passed | Find them with `erpnext_list_documents` (`Account` with `account_type` `Payable`, and `Cost Center`) and pass them to `erpnext_create_payroll_entry` |
 | Run requested on real employees | Payroll is test-data only until the owner approves | Stop and ask the owner for explicit approval for that run before any write |

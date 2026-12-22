@@ -43,9 +43,11 @@ compares the parsed contracts with the served synthetic supplier and purchase-or
 ## Row test entries
 
 - `CONN-ERPNEXT-AGENT-R015`: `tests/test_scion_0_16.py::test_the_scion_sdk_0_16_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.16.0,<0.17, reads uv.lock for a resolved 0.16.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
+- `CONN-ERPNEXT-AGENT-R018`: `tests/test_reviewed_effects.py::test_every_served_tool_has_its_reviewed_effect` and `tests/test_reviewed_effects.py::test_a_change_sends_nothing_without_approval_and_confirmation`.
 
 ## Failure modes
 
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
 | `CONN-ERPNEXT-AGENT-R015` | n/a: the row reads a manifest and a lock, it takes no input | n/a: the dependency set is fixed by pyproject.toml | n/a: resolution is single-threaded at build time | n/a: the manifest and the lock resolve whole or not at all | n/a: reading them is a pure read | n/a: no I/O beyond the local files | n/a: the row holds no credential | `CONN-ERPNEXT-AGENT-R015` (the bound test fails when a pin leaves the 0.16 line or the lock resolves another line) |
+| `CONN-ERPNEXT-AGENT-R018` | n/a: the row takes no input | n/a: the declarations are part of the package | n/a: the declarations are constants | n/a: the server builds whole or not at all | n/a: a refused call sent nothing | n/a: listing tools sends no request | `CONN-ERPNEXT-AGENT-R018` (a change without an approval or a confirmation is refused) | `CONN-ERPNEXT-AGENT-R018` (a new or renamed tool fails the test until it is reviewed) |

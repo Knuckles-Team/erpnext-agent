@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 from erpnext_agent import kg_ingest
 from erpnext_agent.api_client import Api
@@ -258,7 +259,11 @@ def _call(monkeypatch, fake, tool, args):
 
     async def run():
         async with Client(mcp) as client:
-            return await client.call_tool(tool, args)
+            return await client.call_tool(
+                tool,
+                {**args, "confirm": True},
+                meta={APPROVAL_META_KEY: "approval:1"},
+            )
 
     return asyncio.run(run())
 
