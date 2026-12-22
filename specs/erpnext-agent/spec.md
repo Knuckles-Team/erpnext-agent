@@ -96,3 +96,32 @@ The version the `erpnext_agent` package reports at runtime (`erpnext_agent.__ver
 | FR-009 | `CONN-ERPNEXT-AGENT-R009` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
 | FR-010 | `CONN-ERPNEXT-AGENT-R010` | [plan.md](plan.md) | T-010 | [test-spec.md](test-spec.md) |
 | FR-011 | `CONN-ERPNEXT-AGENT-R011`, `CONN-ERPNEXT-AGENT-R011.1`, `CONN-ERPNEXT-AGENT-R011.2`, `CONN-ERPNEXT-AGENT-R011.3`, `CONN-ERPNEXT-AGENT-R011.4`, `CONN-ERPNEXT-AGENT-R011.5`, `CONN-ERPNEXT-AGENT-R011.6`, `CONN-ERPNEXT-AGENT-R011.7` | [plan.md](plan.md) | T-011 | [test-spec.md](test-spec.md) |
+
+## Overlap check
+
+Considered: `twenty-mcp` (it holds the pipeline before the sale), `firefly-iii-mcp` (personal accounts without customers or quotations) and `quartermaster-connector` (assets and parts without accounting). None issues business documents, so this connector does.
+
+## Cross-connector use cases
+
+The business records join with records of other fleet connectors.
+
+### CQ-1 Which won opportunities have no customer in the business system?
+
+- Join keys: twenty-mcp serves Opportunity and Company, erpnext-agent serves Customer and Quotation
+- OWL: Opportunity wonByCustomer Customer; the external reference on the Customer names the Opportunity
+- SHACL: one external reference names at most one Customer
+- UQL: MATCH (:Opportunity) WHERE stage = 'won' |> WHERE NOT EXISTS (<-[:wonOpportunity]-(:Customer))
+
+### CQ-2 Which business assets end their warranty and have no booked replacement?
+
+- Join keys: quartermaster-connector serves AssetInstance with serial number, erpnext-agent serves PurchaseOrder lines
+- OWL: SupplyChainItem realizedByAsset AssetInstance
+- SHACL: an AssetInstance holds at most one warrantyEndDate
+- UQL: MATCH (:AssetInstance) WHERE warrantyEndDate <= $until |> TRAVERSE <-[:realizedByAsset]-
+
+### CQ-3 Which purchase invoices have a scanned document?
+
+- Join keys: erpnext-agent serves PurchaseInvoice with supplier invoice number, paperless-ngx-mcp serves Document with the same number
+- OWL: Document documentsRecord PurchaseInvoice
+- SHACL: a supplier invoice number is unique per Supplier
+- UQL: MATCH (:PurchaseInvoice) |> TRAVERSE <-[:documentsRecord]-
