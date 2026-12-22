@@ -153,5 +153,5 @@ def test_no_other_code_puts_an_argument_into_an_address() -> None:
                     value = ast.unparse(part.value)
                     fixed = value.rpartition(".")[2].isupper()
                     if value.partition("(")[0] not in allowed and not fixed:
-                        found.append(f"{file.name}:{node.lineno} {value}")
-    assert found == ["invoice_guard_client.py:97 method"]
+                        found.append(f"{file.name} {value}")
+    assert found == ["invoice_guard_client.py method"]
