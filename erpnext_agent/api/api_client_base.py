@@ -84,6 +84,7 @@ class ApiClientBase:
         if base_url.endswith("/api"):
             base_url = base_url[:-4].rstrip("/")
         self.base_url = base_url
+        self.route_host = route_host
         self.token = token
         self.username = username
         self.password = password

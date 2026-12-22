@@ -8,6 +8,7 @@ import pytest
 from fake_frappe import FakeFrappe
 from fastmcp import Client
 from scion_sdk.connector import build_server
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 from erpnext_agent.api_client import Api
@@ -49,6 +50,12 @@ def _client(server: FakeFrappe) -> Api:
     client = Api(base_url="http://localhost")
     patch.object(client, "request", side_effect=server.request).start()
     return client
+
+
+def _apply(client: Api, spec: dict) -> dict:
+    """Plan, then apply exactly that plan."""
+    digest = client.plan_business_onboarding(spec)["digest"]
+    return client.apply_business_onboarding(spec, approved_plan=digest)
 
 
 def _call(tool: str, arguments: dict) -> dict:
@@ -99,7 +106,10 @@ def test_dry_run_writes_nothing_and_lists_every_record():
     assert statuses[("bank_ledger", "Operating - ZZV")] == "create"
     assert plan["pending"] == len(plan["steps"])
     with patch.object(Api, "request", side_effect=server.request):
-        unconfirmed = _call("erpnext_apply_business_onboarding", {"spec": SPEC})
+        unconfirmed = _call(
+            "erpnext_apply_business_onboarding",
+            {"spec": SPEC, "approved_plan": plan["digest"]},
+        )
     assert unconfirmed["cancelled"] is True and server.writes == []
 
 
@@ -107,7 +117,7 @@ def test_dry_run_writes_nothing_and_lists_every_record():
 def test_apply_creates_once_verifies_and_rerun_is_a_no_op():
     server = FakeFrappe()
     client = _client(server)
-    first = client.apply_business_onboarding(SPEC)
+    first = _apply(client, SPEC)
     assert first["verified"] is True, first["missing"]
     created = {w[1] for w in server.writes if w[0] == "create"}
     assert {
@@ -128,7 +138,7 @@ def test_apply_creates_once_verifies_and_rerun_is_a_no_op():
     holidays = server.db["Holiday List"]["zz-validation-holidays"]["holidays"]
     assert len(holidays) == 5  # New Year plus four Sundays of January 2026
     writes = len(server.writes)
-    again = client.apply_business_onboarding(SPEC)
+    again = _apply(client, SPEC)
     assert again["applied"] == [] and again["verified"] is True
     assert len(server.writes) == writes
     replan = client.plan_business_onboarding(SPEC)
@@ -140,7 +150,7 @@ def test_apply_creates_once_verifies_and_rerun_is_a_no_op():
 def test_changed_tax_id_and_unlinked_fiscal_year_are_updates():
     server = FakeFrappe()
     client = _client(server)
-    client.apply_business_onboarding(SPEC)
+    _apply(client, SPEC)
     server.db["Fiscal Year"]["2026"]["companies"] = [{"company": "Other Co"}]
     changed = copy.deepcopy(SPEC)
     changed["company"]["tax_id"] = "11-1111111"
@@ -150,7 +160,7 @@ def test_changed_tax_id_and_unlinked_fiscal_year_are_updates():
     assert updates["fiscal_year"]["payload"]["companies"][-1] == {
         "company": "zz-validation-co"
     }
-    result = client.apply_business_onboarding(changed)
+    result = _apply(client, changed)
     assert result["verified"] is True
     assert server.db["Company"]["zz-validation-co"]["tax_id"] == "11-1111111"
 
@@ -167,7 +177,7 @@ def test_incomplete_wizard_runs_setup_complete_only_when_planned():
     # Company mode never calls the wizard, even when it is not complete.
     company_mode = client.plan_business_onboarding(SPEC)
     assert all(s["step"] != "setup_wizard" for s in company_mode["steps"])
-    result = client.apply_business_onboarding(auto)
+    result = _apply(client, auto)
     assert server.wizard_args["company_name"] == "zz-validation-co"
     assert server.wizard_args["setup_demo"] == 0
     assert result["verified"] is True
@@ -176,30 +186,93 @@ def test_incomplete_wizard_runs_setup_complete_only_when_planned():
 
 @pytest.mark.spec("CONN-ERPNEXT-AGENT-R010")
 def test_setup_wizard_tool_refuses_without_confirm(monkeypatch):
-    monkeypatch.setenv("ERPNEXT_URL", "https://service.invalid")
+    server = FakeFrappe(setup_complete=False)
+    monkeypatch.setenv("ERPNEXT_URL", "http://localhost")
     monkeypatch.setenv("AUTH_TYPE", "none")
+    monkeypatch.setattr(Api, "request", lambda self, *a, **k: server.request(*a, **k))
+    step = _client(server).plan_business_onboarding(dict(SPEC, mode="auto"))["steps"][0]
     arguments = {
-        "company_name": "C",
-        "company_abbr": "C",
-        "country": "United States",
-        "currency": "USD",
-        "timezone": "UTC",
-        "fy_start_date": "2026-01-01",
-        "fy_end_date": "2026-12-31",
-        "chart_of_accounts": "Standard",
+        name: value
+        for name, value in step["payload"].items()
+        if name not in ("setup_demo", "enable_telemetry")
     }
-    with patch.object(Api, "request", return_value={"message": {}}) as req:
-        refused = _call("erpnext_complete_setup_wizard", arguments)
-        assert refused["cancelled"] is True
-        req.assert_not_called()
-        _call("erpnext_complete_setup_wizard", {**arguments, "confirm": True})
-        args, kwargs = req.call_args
-        assert args == (
-            "POST",
-            "/api/method/frappe.desk.page.setup_wizard.setup_wizard.setup_complete",
-        )
-        assert kwargs["data"]["args"]["company_abbr"] == "C"
-        assert kwargs["data"]["args"]["timezone"] == "UTC"
+    arguments["approved_plan"] = step["digest"]
+    refused = _call("erpnext_complete_setup_wizard", arguments)
+    assert refused["cancelled"] is True and server.wizard_args is None
+    _call("erpnext_complete_setup_wizard", {**arguments, "confirm": True})
+    assert server.wizard_args["company_abbr"] == "ZZV"
+    assert server.wizard_args["timezone"] == SPEC["time_zone"]
+
+
+WIZARD = (
+    "zz-validation-co",
+    "ZZV",
+    "United States",
+    "USD",
+    "UTC",
+    "2026-01-01",
+    "2026-12-31",
+    "Standard",
+)
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R019")
+def test_a_call_that_names_no_approved_plan_fails():
+    server = FakeFrappe(setup_complete=False)
+    client = _client(server)
+    with pytest.raises(TypeError, match="approved_plan"):
+        client.apply_business_onboarding(SPEC)
+    with pytest.raises(TypeError, match="approved_plan"):
+        client.complete_setup_wizard(*WIZARD)
+    assert server.writes == [] and server.wizard_args is None
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R019")
+@pytest.mark.parametrize("change", ["spec", "record", "site", "host", "invented"])
+def test_apply_refuses_a_plan_that_is_not_the_current_one(change):
+    server = FakeFrappe()
+    client = _client(server)
+    digest = client.plan_business_onboarding(SPEC)["digest"]
+    spec = copy.deepcopy(SPEC)
+    if change == "spec":
+        spec["company"]["tax_id"] = "99-9999999"
+    elif change == "record":
+        server.db["Bank"] = {"zz-validation-bank": {"name": "zz-validation-bank"}}
+    elif change == "site":
+        client.base_url = "http://other"
+    elif change == "host":
+        client.route_host = "other"
+    else:
+        digest = "yes"
+    with pytest.raises(RefusalError, match="not the digest of the current plan"):
+        client.apply_business_onboarding(spec, approved_plan=digest)
+    assert server.writes == []
+
+
+@pytest.mark.spec("CONN-ERPNEXT-AGENT-R019")
+def test_the_wizard_runs_only_with_the_digest_of_its_planned_step():
+    server = FakeFrappe(setup_complete=False)
+    client = _client(server)
+    plan = client.plan_business_onboarding(dict(SPEC, mode="auto"))
+    step = plan["steps"][0]
+    values = {
+        name: value
+        for name, value in step["payload"].items()
+        if name not in ("setup_demo", "enable_telemetry")
+    }
+    for bad, digest in (
+        ({**values, "company_abbr": "OTHER"}, step["digest"]),
+        (values, plan["digest"]),
+    ):
+        with pytest.raises(RefusalError, match="not the digest of the current plan"):
+            client.complete_setup_wizard(**bad, approved_plan=digest)
+    assert server.wizard_args is None
+    client.complete_setup_wizard(**values, approved_plan=step["digest"])
+    assert server.wizard_args["company_name"] == "zz-validation-co"
+    server.wizard_args = None
+    with pytest.raises(RefusalError, match="already complete"):
+        client.complete_setup_wizard(**values, approved_plan=step["digest"])
+    assert server.wizard_args is None
 
 
 @pytest.mark.spec("CONN-ERPNEXT-AGENT-R010")

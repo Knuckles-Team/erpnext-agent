@@ -19,8 +19,8 @@ drives every step: [the onboarding spec](references/onboarding-spec.yaml).
 
 1. Check the site with `erpnext_get_setup_status` and verify it states whether the setup wizard is complete and which companies exist.
 2. Pick valid choices with `erpnext_list_chart_of_accounts_templates` and verify the chosen template is returned for the country.
-3. Dry-run the spec with `erpnext_plan_business_onboarding` and verify `valid` is true with an empty `errors` list.
-4. After the owner approves the plan, call `erpnext_apply_business_onboarding` with `confirm` true and verify the result lists `applied` steps and no `missing`.
+3. Dry-run the spec with `erpnext_plan_business_onboarding` and verify `valid` is true with an empty `errors` list. Keep its `digest`.
+4. After the owner approves the plan, call `erpnext_apply_business_onboarding` with the same spec, `approved_plan` set to that `digest` and `confirm` true, and verify the result lists `applied` steps and no `missing`.
 5. Check the outcome with `erpnext_verify_business_onboarding` and verify `verified` is true.
 
 ## Failure recovery
@@ -29,8 +29,8 @@ drives every step: [the onboarding spec](references/onboarding-spec.yaml).
 |---|---|---|
 | A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | `valid` is false | An input is unknown or missing, for example country, currency, time zone or chart template | Fix each item listed in `errors`, using `erpnext_list_timezones` or `erpnext_search_link` for valid values, and plan again |
-| Apply refused | `confirm` was not set to true or the plan was not approved | Show the plan to the owner and call `erpnext_apply_business_onboarding` again with `confirm` true after approval |
-| Verify reports `missing` steps | A record was not created or differs from the spec | Correct the matching section of the spec and call `erpnext_apply_business_onboarding` with `confirm` true again, which only touches pending steps |
+| `PLAN_CHANGED` | The spec, the site or its records differ from the approved plan | Run `erpnext_plan_business_onboarding` again, show the new plan to the owner, and apply with its `digest` after approval |
+| Verify reports `missing` steps | A record was not created or differs from the spec | Correct the matching section of the spec, plan again and apply the new plan after approval; it holds only the pending steps |
 | Wizard would run on a live site | `mode` is `auto` on a fresh site | Set `mode` to `company` for an extra or test company, and run the wizard only with the owner's legal details |
 
 ## 1. Collect
@@ -55,19 +55,22 @@ which companies exist. Then `erpnext_plan_business_onboarding` with the spec:
 Show the plan to the owner and stop for approval.
 
 ## 3. Apply (approved only)
-`erpnext_apply_business_onboarding` with the same spec and `confirm` true. It
+`erpnext_apply_business_onboarding` with the same spec, `approved_plan` set to the
+`digest` of the approved plan, and `confirm` true. It plans again and refuses with
+`PLAN_CHANGED` when anything differs, so it applies only what the owner saw. It
 creates or updates only the pending steps, in order: setup wizard or company,
 fiscal year, tax ID, address, bank, bank ledger and bank account, holiday list
 (and the company default), departments, designations, sales stages, opportunity
 types. It returns `applied`, then `verified` and `missing`.
-- A fresh site's wizard runs through `erpnext_complete_setup_wizard` semantics:
+- To run the wizard alone, call `erpnext_complete_setup_wizard` with the values of the
+  `setup_wizard` step and `approved_plan` set to the `digest` of that step. Either way
   it is site-wide and one-time. Only run it with the owner's approval of the
   real legal details; for an extra or test company set `mode` `company`.
 
 ## 4. Verify and re-run
 `erpnext_verify_business_onboarding` must report `verified` true with no
 `missing` steps. Running the plan again shows every step as `exists`; running
-apply again applies nothing.
+applying that plan writes nothing.
 
 ## Single records (outside a full onboarding)
 `erpnext_create_company`, `erpnext_create_fiscal_year`, `erpnext_create_address`,
