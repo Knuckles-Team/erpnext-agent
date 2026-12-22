@@ -59,6 +59,35 @@ The `erpnext-mcp` server serves its packaged skills, prompts and ontology to any
 - The external system is reachable with operator-supplied credentials.
 - The SDK and engine contracts the rows cite are at the floors declared in `pyproject.toml`.
 
+## Cross-connector use cases
+
+The erpnext connector's served record classes join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read.
+
+### CQ-1 Which served supplier records do the fleet's supply-chain queries cover?
+
+- Join keys: the venue's Supplier entity identity to the core:Supplier catalog it maps onto (the declared federation mapping), and to the items it supplies.
+- OWL: the federation maps the venue entity "Supplier" onto core:Supplier (vg:authorityFor); erpx:Item rdfs:subClassOf core:SupplyChainItem.
+- SHACL: every served supplier record resolves to core:Supplier through the declared federation mapping.
+- UQL: SELECT ?s WHERE { ?s a core:Supplier }.
+
+### CQ-2 Which served sales invoice records do the fleet's billing and tax queries cover?
+
+- Join keys: the served Sales Invoice identity to the core:Document catalog it rolls up onto, and to the customer it is billed to.
+- OWL: erpx:SalesInvoice rdfs:subClassOf erpx:Invoice; erpx:Invoice rdfs:subClassOf core:Document; the federation maps the venue entity "Customer" onto core:Customer.
+- SHACL: every served sales invoice resolves to core:Document and its billed customer resolves to core:Customer.
+- UQL: SELECT ?inv WHERE { ?inv a erpx:SalesInvoice }.
+
+### CQ-3 Which served stock records do the fleet's inventory queries cover?
+
+- Join keys: the served Stock Entry identity to the item it moves and the core:Document catalog it rolls up onto.
+- OWL: erpx:StockEntry rdfs:subClassOf core:Document; the federation maps the venue entity "Stock Entry" onto erpx:StockEntry; erpx:Item rdfs:subClassOf core:SupplyChainItem.
+- SHACL: every served stock entry names a served item that resolves to core:SupplyChainItem.
+- UQL: SELECT ?se WHERE { ?se a erpx:StockEntry }.
+
+## Overlap check
+
+Considered: the bookkeeping connector `firefly-iii-mcp` (it holds the private accounts of a household and no business documents) and the billing records of the relationship connector `twenty-mcp` (it holds companies and opportunities and no invoices). Neither serves orders, stock and tax documents, so this connector keeps them.
+
 ## Traceability
 
 | Label | Rows | Design section | Test ID | Evidence |

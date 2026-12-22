@@ -42,6 +42,22 @@ The rows are delivered in place; the design is the caller chain below.
 
 `erpnext_agent/ontology/lifecycle.ttl` describes the machine of `CONN-ERPNEXT-AGENT-R011`. It declares one machine class, three state classes, four transition classes, event and guard classes, and the refusal reasons. Every class extends a medulla core state-machine class; the file never imports the core ontology. The test compares the file with the code table, so a state added in code without an ontology class fails the build.
 
+### The tax records of the billing system (CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R030)
+
+- **Owner:** this connector; the change sits in the served document surface of `erpnext_agent`.
+- **Cohesion:** the tax document types use the present list and amend tools; no new module.
+- **Dependency direction:** The tools call the client methods, and the client calls the SDK transport. Nothing imports another connector.
+- **Interface depth:** 1 row on a present surface; no new tool.
+- **Special cases:** None beyond the typed refusals of the row.
+- **State:** None. The upstream system holds every record.
+- **Environment:** Offline tests with recorded answers.
+
+### Amendments
+
+- 2026-11-06: HR, CRM and onboarding content. Five workflow skills join `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R003` (lead nurturing, hire to retire, leave approval, payroll run, business onboarding with its input schema); role prompts get `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R008`; the ontology adds HR, CRM and onboarding classes under `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R005` to `R007`, and leads and opportunities become rank 1 (ERPNext is the CRM of record).
+- 2026-11-06: document lifecycle in the ontology (organization constitution Article XXXI). Row `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009` and its children R009.1 to R009.3 describe the machine of `CONN-ERPNEXT-AGENT-R011` and extend `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R005` to `R007`.
+- 2026-11-07: surface backfill. Row `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R010` adds the tool-use contracts, agent-definition prompts and the session skill the connector-standard surface gate requires, and raises the SDK floor to 0.9.1.
+
 ## Phase 2: Task approach
 
 `tasks.md` holds one task line per row, producer first.
@@ -63,10 +79,6 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 
 ## Cross-repo seams
 
-none. The cited owner rows are library capabilities the connector calls in process; spec.md names them.
+- Seam: the tax records of the billing system: `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R030`. Contract: [tax-facts-from-the-billing-venue.md](contracts/tax-facts-from-the-billing-venue.md).
 
-### Amendments
-
-- 2026-11-06: HR, CRM and onboarding content. Five workflow skills join `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R003` (lead nurturing, hire to retire, leave approval, payroll run, business onboarding with its input schema); role prompts get `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R008`; the ontology adds HR, CRM and onboarding classes under `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R005` to `R007`, and leads and opportunities become rank 1 (ERPNext is the CRM of record).
-- 2026-11-06: document lifecycle in the ontology (organization constitution Article XXXI). Row `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R009` and its children R009.1 to R009.3 describe the machine of `CONN-ERPNEXT-AGENT-R011` and extend `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R005` to `R007`.
-- 2026-11-07: surface backfill. Row `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R010` adds the tool-use contracts, agent-definition prompts and the session skill the connector-standard surface gate requires, and raises the SDK floor to 0.9.1.
+The other cited owner rows are library capabilities the connector calls in process; spec.md names them.

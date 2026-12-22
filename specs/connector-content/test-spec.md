@@ -21,9 +21,11 @@ Governing spec: [spec.md](spec.md).
 ## Row test entries
 
 - `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R012`: `tests/test_surface_aggregator.py::test_the_served_surface_is_byte_identical` (planned): the served surface reads byte-identical through the declaration module alone and through the aggregator's reachable modules.
+- `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R030`: `tests/test_tax_surfaces.py::test_tax_documents_are_served_through_the_document_surface` (planned; the venue's tax documents are served with the venue's provenance and no tax is computed in the connector)
 
 ## Failure modes
 
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
 | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R012` | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R012` (a malformed aggregator re-export refuses at the reader, naming the module and the line). | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R012` (the reader follows the aggregator's in-package imports; without the reachable modules it reads nothing rather than a partial surface). | n/a: the audit reads the package offline and holds no shared state. | n/a: the audit reads every reachable module in one run and reports all gaps at once. | n/a: the read is deterministic over the package content. | n/a: the read sets no limit and walks the package only. | n/a: the audit reads the package and holds no credentials. | n/a: the re-export is a module shape inside the package; a rollback restores the single-module declaration file. |
+| `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R030` | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R010` (an unknown document is refused by the surface's own contracts) | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R004` (the operator prompt names the served tools the tax documents ride) | n/a: the served read is one call per request; the venue owns writes | n/a: a failed read lands no partial document; the venue is authoritative | n/a: a repeat read re-reads the venue; the served documents are the venue's | n/a: no new limit; the documents ride the served surface | `CONN-ERPNEXT-AGENT-CONNECTOR-CONTENT-R010` (the surface contracts gate every served document) | n/a: no migration; the tax documents ride the existing surface |
