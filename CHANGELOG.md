@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-22
+
+2.6.0 never reached the package index: its release check refused the wheel. This version holds the changes of 2.6.0 as well.
+
+### Fixed
+- The wheel installs only `erpnext_agent`. Up to 2.5.3 it also installed `scion_erp_guard`, the optional app of the ERP server. Install that app on the ERP server from the `frappe_app` folder of the source repository.
+
 ## [2.6.0] - 2026-12-22
+
+
 
 ### Breaking
 - All 58 tools that change ERPNext are served as destructive. Each call needs `confirm=true` and the approval reference of the host; without them it is refused and sends no request.
