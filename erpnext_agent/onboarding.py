@@ -8,14 +8,19 @@ designations) and the CRM pipeline (sales stages, opportunity types).
 
 :func:`plan` validates the spec against the server and lists every record as
 ``exists``, ``create`` or ``update`` without writing anything. :func:`apply`
-runs only the ``create`` and ``update`` steps, in order, so running it again
-changes nothing. :func:`verify` re-plans and reports whatever is still missing.
+runs only the ``create`` and ``update`` steps, in order. It takes the digest of the
+plan that was approved, plans again, and refuses when the two differ, so it applies
+only what somebody saw. :func:`verify` re-plans and reports whatever is still missing.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import date
 from typing import Any
+
+from scion_sdk.exceptions import RefusalError
 
 from erpnext_agent.api._docs import data_of
 
@@ -175,6 +180,28 @@ def _step(
     return step
 
 
+def _digest(client: Any, content: Any) -> str:
+    """The digest of ``content`` on this site; another site gives another digest."""
+    site = [client.base_url, client.route_host]
+    text = json.dumps([site, content], sort_keys=True, default=str)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def wizard_digest(client: Any, args: dict[str, Any]) -> str:
+    """The digest that approves one run of the setup wizard with ``args``."""
+    return _digest(client, {k: v for k, v in args.items() if v not in (None, "")})
+
+
+def require_approved(approved: str, current: str) -> None:
+    """Refuse unless ``approved`` is the digest of what would run now."""
+    if approved != current:
+        raise RefusalError(
+            "PLAN_CHANGED",
+            "approved_plan is not the digest of the current plan; "
+            "run plan_business_onboarding, have its plan approved and pass its digest",
+        )
+
+
 def _wizard_args(spec: dict[str, Any]) -> dict[str, Any]:
     company, fiscal = spec["company"], spec["fiscal_year"]
     admin = spec.get("admin") or {}
@@ -205,9 +232,9 @@ def _company_steps(
     steps: list[dict[str, Any]] = []
     existing = _first(client, "Company", {"name": name}, ["name", "tax_id"])
     if wizard:
-        steps.append(
-            _step("setup_wizard", "Setup Wizard", name, "create", _wizard_args(spec))
-        )
+        args = _wizard_args(spec)
+        step = _step("setup_wizard", "Setup Wizard", name, "create", args)
+        steps.append({**step, "digest": wizard_digest(client, args)})
     elif existing:
         steps.append(_step("company", "Company", name, "exists"))
     else:
@@ -513,6 +540,7 @@ def plan(client: Any, spec: dict[str, Any]) -> dict[str, Any]:
         "mode": "setup_wizard" if wizard else "company",
         "steps": steps,
         "pending": len(pending),
+        "digest": _digest(client, {"spec": spec, "steps": steps}),
     }
 
 
@@ -533,11 +561,16 @@ def _run_step(client: Any, step: dict[str, Any]) -> Any:
     return client.create_document(step["doctype"], payload)
 
 
-def apply(client: Any, spec: dict[str, Any]) -> dict[str, Any]:
-    """Create or update every pending record of the plan, in order, then verify."""
+def apply(client: Any, spec: dict[str, Any], approved_plan: str) -> dict[str, Any]:
+    """Create or update every pending record of the approved plan, then verify."""
     planned = plan(client, spec)
     if not planned["valid"]:
         return {"applied": [], "plan": planned, "verified": False}
+    require_approved(approved_plan, planned["digest"])
+    return _run(client, spec, planned)
+
+
+def _run(client: Any, spec: dict[str, Any], planned: dict[str, Any]) -> dict[str, Any]:
     applied: list[dict[str, Any]] = []
     for step in planned["steps"]:
         if step["status"] not in ("create", "update"):
@@ -548,7 +581,8 @@ def apply(client: Any, spec: dict[str, Any]) -> dict[str, Any]:
         )
         if step["step"] == "setup_wizard":
             # The wizard created the company and fiscal year: re-plan the rest.
-            rest = apply(client, {**spec, "mode": "company"})
+            company = {**spec, "mode": "company"}
+            rest = _run(client, company, plan(client, company))
             applied += rest["applied"]
             return {"applied": applied, "plan": planned, **verify(client, spec)}
     return {"applied": applied, "plan": planned, **verify(client, spec)}

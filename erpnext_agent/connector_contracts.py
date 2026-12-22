@@ -146,11 +146,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_apply_business_onboarding",
                 params=(
+                    "approved_plan",
                     "confirm",
                     "spec",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="PLAN_CHANGED",
+                        when="approved_plan is not the digest of the current plan",
+                    ),
                     Refusal(
                         code="CONFIRMATION_REQUIRED",
                         when="the caller has not confirmed the destructive call",
@@ -353,6 +358,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_complete_setup_wizard",
                 params=(
+                    "approved_plan",
                     "chart_of_accounts",
                     "company_abbr",
                     "company_name",
@@ -368,6 +374,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="PLAN_CHANGED",
+                        when="approved_plan is not the digest of the current plan",
+                    ),
                     Refusal(
                         code="CONFIRMATION_REQUIRED",
                         when="the caller has not confirmed the destructive call",

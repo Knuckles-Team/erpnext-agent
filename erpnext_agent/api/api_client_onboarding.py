@@ -8,6 +8,7 @@ tool. ``plan_business_onboarding``, ``apply_business_onboarding`` and
 
 from typing import Any
 
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.destructive import destructive_operation
 
 from erpnext_agent import onboarding
@@ -57,6 +58,8 @@ class ApiOnboarding(ApiHr, ApiCrm):
         fy_start_date: str,
         fy_end_date: str,
         chart_of_accounts: str,
+        *,
+        approved_plan: str,
         language: str = "English",
         full_name: str | None = None,
         email: str | None = None,
@@ -65,9 +68,10 @@ class ApiOnboarding(ApiHr, ApiCrm):
 
         POST /api/method/frappe.desk.page.setup_wizard.setup_wizard.setup_complete
 
-        Irreversible and site-wide: the served tool runs only after an approval
-        and a confirmation. Run plan_business_onboarding first. A completed wizard answers ok and
-        changes nothing.
+        Irreversible and site-wide. ``approved_plan`` is the ``digest`` of the
+        ``setup_wizard`` step that plan_business_onboarding returned for the same
+        values. Other values, another site or a wizard that is already complete
+        are refused with ``PLAN_CHANGED`` before anything is written.
         """
         args = compact(
             {
@@ -86,6 +90,9 @@ class ApiOnboarding(ApiHr, ApiCrm):
                 "enable_telemetry": 0,
             }
         )
+        onboarding.require_approved(approved_plan, onboarding.wizard_digest(self, args))
+        if onboarding.setup_status(self)["setup_complete"]:
+            raise RefusalError("PLAN_CHANGED", "the setup wizard is already complete")
         return self.request(
             "POST",
             f"/api/method/{onboarding.SETUP_COMPLETE_METHOD}",
@@ -247,17 +254,21 @@ class ApiOnboarding(ApiHr, ApiCrm):
         return onboarding.plan(self, spec)
 
     @destructive_operation
-    def apply_business_onboarding(self, spec: dict[str, Any]) -> dict:
+    def apply_business_onboarding(
+        self, spec: dict[str, Any], *, approved_plan: str
+    ) -> dict:
         """Apply an approved onboarding plan: create only what is missing, then verify.
 
         POST /api/resource/<doctype> per missing record (PUT per out-of-date one).
 
-        The served tool runs only after an approval and a confirmation; the dry
-        run is plan_business_onboarding. Idempotent: a second run creates
-        nothing. Uses the setup wizard only when the plan's mode is
+        ``approved_plan`` is the ``digest`` that plan_business_onboarding
+        returned for this spec. The plan is made again first; when it differs
+        from the approved one, the call is refused with ``PLAN_CHANGED`` and
+        nothing is written. A finished onboarding plans no step, so applying
+        that plan writes nothing. Uses the setup wizard only when the plan's mode is
         setup_wizard (wizard not complete and spec mode auto or setup_wizard).
         """
-        return onboarding.apply(self, spec)
+        return onboarding.apply(self, spec, approved_plan)
 
     def verify_business_onboarding(self, spec: dict[str, Any]) -> dict:
         """Check that every record of an onboarding spec exists as specified.
