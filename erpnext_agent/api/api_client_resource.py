@@ -1,8 +1,10 @@
 import base64
 import json
+import re
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.destructive import destructive_operation
 
 from erpnext_agent.api.api_client_base import ApiClientBase
@@ -28,10 +30,42 @@ _AMEND_ROW_DROP = {
 }
 
 
+_METHOD_NAME = re.compile(r"[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*")
+
+
+def _segment(value: str) -> str:
+    """A document type or name as one encoded path segment.
+
+    Names are data: spaces, slashes and dots are encoded, not refused. Only an
+    empty name and a ``.`` or ``..`` part, plain or percent-encoded, are refused,
+    because they address another object than the one the call names.
+    """
+    plain = str(value)
+    decoded = unquote(plain)
+    while decoded != plain:
+        plain, decoded = decoded, unquote(decoded)
+    parts = plain.replace("\\", "/").split("/")
+    if not plain.strip() or any(part.strip() in {".", ".."} for part in parts):
+        raise RefusalError(
+            "INVALID_ARGUMENT", "a document type or name is empty or has a dot segment"
+        )
+    return quote(str(value), safe="")
+
+
 def _doc_path(doctype: str, name: str | None = None) -> str:
-    """``/api/resource/<doctype>[/<name>]`` with each segment percent-encoded."""
-    path = f"/api/resource/{quote(doctype, safe='')}"
-    return path if name is None else f"{path}/{quote(str(name), safe='')}"
+    """``/api/resource/<doctype>[/<name>]``: the one place that builds this address."""
+    path = f"/api/resource/{_segment(doctype)}"
+    return path if name is None else f"{path}/{_segment(name)}"
+
+
+def _method_name(method: str) -> str:
+    """``method`` when it is a dotted method name; anything else is refused."""
+    if not _METHOD_NAME.fullmatch(method):
+        raise RefusalError(
+            "INVALID_ARGUMENT",
+            "a method is letters, digits and underscores, with single dots between them",
+        )
+    return method
 
 
 class Api(ApiClientBase):
@@ -114,7 +148,7 @@ class Api(ApiClientBase):
     @destructive_operation
     def call_method(self, method: str, params: dict | None = None) -> dict:
         """Execute dotted path whitelisted RPC methods (covers 100% of custom functions)."""
-        return self.request("POST", f"/api/method/{method}", data=params)
+        return self.request("POST", f"/api/method/{_method_name(method)}", data=params)
 
     def _json_params(self, **values: Any) -> dict[str, Any]:
         """Query parameters for a whitelisted method: containers JSON-encoded."""
@@ -310,7 +344,7 @@ class Api(ApiClientBase):
         return self.request(
             "POST",
             "/api/method/frappe.model.mapper.make_mapped_doc",
-            data={"method": method, "source_name": source_name},
+            data={"method": _method_name(method), "source_name": source_name},
         )
 
     @destructive_operation
@@ -327,7 +361,7 @@ class Api(ApiClientBase):
             data={
                 "dt": doctype,
                 "dn": name,
-                "method": method,
+                "method": _method_name(method),
                 "args": json.dumps(args or {}),
             },
         )
