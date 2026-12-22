@@ -19,13 +19,13 @@ from medulla.generated.write_back import (
     WriteBackEffectStatus,
     WriteBackOutcome,
 )
-from scion_erp_guard.bindings import _request
 from scion_sdk.ports.writeback_models import DryRunObservation, SourceSnapshot
 from scion_sdk.writeback.errors import (
     ChangeSetValidationError,
     OutcomeUncertainError,
 )
 
+from erpnext_agent.invoice_bindings import _request
 from erpnext_agent.invoice_guard_client import InvoiceGuardClient, InvoiceGuardOutcome
 
 try:

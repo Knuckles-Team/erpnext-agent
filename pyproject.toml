@@ -54,15 +54,14 @@ dev = [ "pytest-timeout>=2.4.0",]
 
 [tool.setuptools.package-data]
 erpnext_agent = [ "mcp_config.json", "agent_data/**", "prompts/**", "skills/**", "ontology/**", "connectors/**",]
-scion_erp_guard = [ "modules.txt", "**/*.json",]
 
 [tool.ruff.lint]
 select = [ "E", "F", "I", "UP", "B",]
 ignore = [ "E402", "E501", "B008",]
 
 [tool.setuptools.packages.find]
-where = [ ".", "frappe_app",]
-include = [ "erpnext_agent*", "scion_erp_guard*",]
+where = [ ".",]
+include = [ "erpnext_agent", "erpnext_agent.*",]
 
 [tool.uv]
 override-dependencies = [
@@ -74,6 +73,7 @@ override-dependencies = [
 exempt = ["specs/*", "specs/**/*"]
 
 [tool.pytest.ini_options]
+pythonpath = ["frappe_app"]
 markers = ["concept(id): associates a test with an existing concept identifier", "spec(id): associates a test with a specification requirement"]
 
 [tool.pipelines.container]

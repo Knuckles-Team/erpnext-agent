@@ -73,7 +73,8 @@ python -c "import erpnext_agent; print(erpnext_agent.__version__)"
 
 Invoice creation through the enterprise interchange requires the optional
 `scion_erp_guard` app installed on the Frappe site. Installing the MCP package
-alone does not install a Frappe app. The site operator installs the standalone `frappe_app` package in
+alone does not install a Frappe app, and its wheel does not hold the app. The site operator installs the
+standalone `frappe_app` package from the source repository in
 the site's Frappe environment, adds `scion_erp_guard` to the bench app list,
 and runs `bench --site <site> install-app scion_erp_guard`. The operator must
 also configure the site setting `scion_invoice_tenant_bindings`: a mapping from

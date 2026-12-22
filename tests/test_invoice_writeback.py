@@ -10,7 +10,6 @@ from medulla.generated.write_back import (
     WriteBackAuthorizationMode,
     WriteBackEffectStatus,
 )
-from scion_erp_guard.bindings import _request
 from scion_sdk.http.options import HttpClientOptions
 from scion_sdk.http.retry import RetryPolicy
 from scion_sdk.testing.http_server import ScriptedHttpServer, ScriptedResponse
@@ -18,6 +17,7 @@ from scion_sdk.testing.writeback_audit import InMemoryAuditReservation
 from scion_sdk.writeback.connector import DurableWritableConnector
 from scion_sdk.writeback.durable_ledger import FileWriteBackLedger
 
+from erpnext_agent.invoice_bindings import _request
 from erpnext_agent.invoice_guard_client import InvoiceGuardClient
 from erpnext_agent.invoice_writeback import (
     UNOBSERVED_CLAIM_VERSION,
