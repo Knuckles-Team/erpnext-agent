@@ -26,3 +26,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T020 [US1] CONN-ERPNEXT-AGENT-R013 Access-proxy service token and site host reach every request.
 - [ ] T021 [US1] CONN-ERPNEXT-AGENT-R014 Named ERPNext instances in one process.
 - [x] T022 [US1] CONN-ERPNEXT-AGENT-R015 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
+- [x] T027 [US1] CONN-ERPNEXT-AGENT-R018 Declare the effect of every tool and bind the reviewed list.

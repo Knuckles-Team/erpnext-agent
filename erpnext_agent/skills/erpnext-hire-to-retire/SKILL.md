@@ -28,6 +28,7 @@ it is never deleted.
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Duplicate employee | The person already exists | Use the record found by `erpnext_search_link` and change it with `erpnext_update_employee` |
 | Leave or salary tools unavailable | The HR app is not installed | Stop the leave and salary steps, and report that `erpnext_get_version` lacks `hrms` |
 | Department or designation not found | It was never created for the company | Create it with `erpnext_create_department` (named `<department> - <abbr>`) or `erpnext_create_designation` and repeat the hire |

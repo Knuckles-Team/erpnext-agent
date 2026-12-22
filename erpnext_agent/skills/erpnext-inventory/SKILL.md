@@ -24,6 +24,7 @@ Scope: Maintain the ERPNext (Frappe) item catalog and stock through the erpnext-
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Warehouse not found | Warehouses are per company, for example `Stores - <abbr>` | List them with `erpnext_list_documents` `Warehouse` and `filters` `{"company": ...}` and use the exact name |
 | Wrong entry posted | A submitted Stock Entry has wrong quantities | Call `erpnext_cancel_document` on it and enter a corrected Stock Entry |
 | Item rejected | A required field such as `stock_uom` or `item_group` is missing | Set `item_code`, `item_name`, `item_group`, `stock_uom` and `is_stock_item` and create the item again |

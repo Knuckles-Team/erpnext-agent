@@ -29,6 +29,7 @@ Customer (won) or Lost.
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Duplicate lead | The prospect was not searched first | Use the lead returned by `erpnext_search_link` and update it with `erpnext_update_lead` |
 | Unknown sales stage or type | It is not defined in ERPNext | Create it with `erpnext_create_sales_stage` or `erpnext_create_opportunity_type` after checking `erpnext_list_sales_stages` |
 | Lost declaration refused | A `lost_reasons` entry does not exist | Create it with `erpnext_create_opportunity_lost_reason` and declare again |

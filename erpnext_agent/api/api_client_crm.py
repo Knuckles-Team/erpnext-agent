@@ -7,6 +7,8 @@ the system from these tools.
 
 from typing import Any
 
+from scion_sdk.mcp.destructive import destructive_operation
+
 from erpnext_agent.api._docs import compact as _merge
 from erpnext_agent.api._docs import message_of
 from erpnext_agent.api.api_client_resource import Api as ResourceApi
@@ -19,6 +21,7 @@ _OPPORTUNITY = "erpnext.crm.doctype.opportunity.opportunity"
 class ApiCrm(ResourceApi):
     # --- leads -----------------------------------------------------------
 
+    @destructive_operation
     def create_lead(
         self,
         first_name: str,
@@ -55,6 +58,7 @@ class ApiCrm(ResourceApi):
         )
         return self.request("POST", _doc_path("Lead"), data=doc)
 
+    @destructive_operation
     def update_lead(self, name: str, data: dict[str, Any]) -> dict:
         """Change fields of a Lead (status, contact details, notes, ...).
 
@@ -62,6 +66,7 @@ class ApiCrm(ResourceApi):
         """
         return self.request("PUT", _doc_path("Lead", name), data=data)
 
+    @destructive_operation
     def qualify_lead(
         self,
         name: str,
@@ -119,6 +124,7 @@ class ApiCrm(ResourceApi):
 
     # --- opportunities ---------------------------------------------------
 
+    @destructive_operation
     def create_opportunity_from_lead(
         self,
         lead: str,
@@ -157,6 +163,7 @@ class ApiCrm(ResourceApi):
         )
         return self.request("POST", _doc_path("Opportunity"), data=draft)
 
+    @destructive_operation
     def update_opportunity_stage(
         self,
         name: str,
@@ -178,6 +185,7 @@ class ApiCrm(ResourceApi):
         )
         return self.request("PUT", _doc_path("Opportunity", name), data=data)
 
+    @destructive_operation
     def declare_opportunity_lost(
         self,
         name: str,
@@ -200,6 +208,7 @@ class ApiCrm(ResourceApi):
             },
         )
 
+    @destructive_operation
     def create_opportunity_lost_reason(self, lost_reason: str) -> dict:
         """Create an Opportunity Lost Reason (price, timing, competitor, ...).
 
@@ -243,6 +252,7 @@ class ApiCrm(ResourceApi):
 
     # --- customers -------------------------------------------------------
 
+    @destructive_operation
     def make_customer_from_lead(
         self,
         lead: str,
@@ -259,6 +269,7 @@ class ApiCrm(ResourceApi):
             f"{_LEAD}.make_customer", lead, customer_group, territory, tax_id
         )
 
+    @destructive_operation
     def make_customer_from_opportunity(
         self,
         opportunity: str,
@@ -303,6 +314,7 @@ class ApiCrm(ResourceApi):
 
     # --- pipeline setup --------------------------------------------------
 
+    @destructive_operation
     def create_sales_stage(self, stage_name: str) -> dict:
         """Create a Sales Stage of the pipeline (Prospecting, Proposal, ...).
 
@@ -319,6 +331,7 @@ class ApiCrm(ResourceApi):
         """
         return self.list_documents("Sales Stage", fields=["name"], limit=limit)
 
+    @destructive_operation
     def create_opportunity_type(
         self, name: str, description: str | None = None
     ) -> dict:
@@ -343,6 +356,7 @@ class ApiCrm(ResourceApi):
 
     # --- communication and follow-up ---------------------------------------
 
+    @destructive_operation
     def log_communication(
         self,
         reference_doctype: str,
@@ -378,6 +392,7 @@ class ApiCrm(ResourceApi):
         )
         return self.request("POST", _doc_path("Communication"), data=doc)
 
+    @destructive_operation
     def create_follow_up(
         self,
         reference_doctype: str,
@@ -442,6 +457,7 @@ class ApiCrm(ResourceApi):
             limit=limit,
         )
 
+    @destructive_operation
     def close_follow_up(self, name: str) -> dict:
         """Close a follow-up ToDo once it is done.
 

@@ -12,6 +12,14 @@ from scion_sdk.surface_contracts import (
     ToolUseContract,
 )
 
+#: The tools whose effect the client declaration does not state. The ingest tool
+#: reads ERPNext and changes only the graph; the other two send only GET.
+EFFECTS = {
+    "erpnext_ingest": "write",
+    "erpnext_run_report": "read",
+    "erpnext_search_link": "read",
+}
+
 CONTRACTS = (
     ToolUseContract(
         task="erpnext-add-employee-checkin",
@@ -19,6 +27,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_add_employee_checkin",
                 params=(
+                    "confirm",
                     "device_id",
                     "employee",
                     "log_type",
@@ -26,6 +35,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -44,11 +57,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_add_holiday_list_weekly_offs",
                 params=(
+                    "confirm",
                     "holiday_list",
                     "weekly_off",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -68,6 +86,7 @@ CONTRACTS = (
                 tool="erpnext_allocate_leave",
                 params=(
                     "company",
+                    "confirm",
                     "employee",
                     "from_date",
                     "leave_type",
@@ -77,6 +96,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -95,11 +118,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_amend_document",
                 params=(
+                    "confirm",
                     "doctype",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -124,6 +152,10 @@ CONTRACTS = (
                 result=("result",),
                 refusals=(
                     Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
                     ),
@@ -142,6 +174,7 @@ CONTRACTS = (
                 tool="erpnext_apply_leave",
                 params=(
                     "company",
+                    "confirm",
                     "description",
                     "employee",
                     "from_date",
@@ -152,6 +185,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -169,9 +206,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_approve_leave_application",
-                params=("name",),
+                params=(
+                    "confirm",
+                    "name",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -192,6 +236,7 @@ CONTRACTS = (
                 params=(
                     "base",
                     "company",
+                    "confirm",
                     "currency",
                     "employee",
                     "from_date",
@@ -202,6 +247,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -220,11 +269,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_call_method",
                 params=(
+                    "confirm",
                     "method",
                     "params",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -243,12 +297,17 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_cancel_document",
                 params=(
+                    "confirm",
                     "doctype",
                     "modified",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -266,9 +325,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_close_follow_up",
-                params=("name",),
+                params=(
+                    "confirm",
+                    "name",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -303,6 +369,10 @@ CONTRACTS = (
                 result=("result",),
                 refusals=(
                     Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
                     ),
@@ -325,6 +395,7 @@ CONTRACTS = (
                     "address_title",
                     "address_type",
                     "city",
+                    "confirm",
                     "country",
                     "email_id",
                     "link_doctype",
@@ -335,6 +406,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -354,10 +429,15 @@ CONTRACTS = (
                 tool="erpnext_create_bank",
                 params=(
                     "bank_name",
+                    "confirm",
                     "swift_number",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -382,12 +462,17 @@ CONTRACTS = (
                     "bank_account_no",
                     "branch_code",
                     "company",
+                    "confirm",
                     "iban",
                     "is_company_account",
                     "is_default",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -409,6 +494,7 @@ CONTRACTS = (
                     "abbr",
                     "chart_of_accounts",
                     "company_name",
+                    "confirm",
                     "country",
                     "default_currency",
                     "domain",
@@ -418,6 +504,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -437,12 +527,17 @@ CONTRACTS = (
                 tool="erpnext_create_department",
                 params=(
                     "company",
+                    "confirm",
                     "department_name",
                     "is_group",
                     "parent_department",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -461,11 +556,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_create_designation",
                 params=(
+                    "confirm",
                     "description",
                     "designation_name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -484,11 +584,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_create_document",
                 params=(
+                    "confirm",
                     "data",
                     "doctype",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -508,6 +613,7 @@ CONTRACTS = (
                 tool="erpnext_create_employee",
                 params=(
                     "company",
+                    "confirm",
                     "date_of_birth",
                     "date_of_joining",
                     "department",
@@ -522,6 +628,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -541,12 +651,17 @@ CONTRACTS = (
                 tool="erpnext_create_fiscal_year",
                 params=(
                     "companies",
+                    "confirm",
                     "year",
                     "year_end_date",
                     "year_start_date",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -566,6 +681,7 @@ CONTRACTS = (
                 tool="erpnext_create_follow_up",
                 params=(
                     "allocated_to",
+                    "confirm",
                     "date",
                     "description",
                     "priority",
@@ -574,6 +690,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -592,6 +712,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_create_holiday_list",
                 params=(
+                    "confirm",
                     "country",
                     "from_date",
                     "holiday_list_name",
@@ -601,6 +722,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -621,6 +746,7 @@ CONTRACTS = (
                 params=(
                     "company",
                     "company_name",
+                    "confirm",
                     "email_id",
                     "extra",
                     "first_name",
@@ -632,6 +758,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -650,6 +780,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_create_leave_type",
                 params=(
+                    "confirm",
                     "include_holiday",
                     "is_carry_forward",
                     "is_lwp",
@@ -658,6 +789,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -677,6 +812,7 @@ CONTRACTS = (
                 tool="erpnext_create_opportunity_from_lead",
                 params=(
                     "company",
+                    "confirm",
                     "currency",
                     "expected_closing",
                     "lead",
@@ -687,6 +823,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -704,9 +844,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_create_opportunity_lost_reason",
-                params=("lost_reason",),
+                params=(
+                    "confirm",
+                    "lost_reason",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -725,11 +872,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_create_opportunity_type",
                 params=(
+                    "confirm",
                     "description",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -749,6 +901,7 @@ CONTRACTS = (
                 tool="erpnext_create_payroll_entry",
                 params=(
                     "company",
+                    "confirm",
                     "cost_center",
                     "currency",
                     "department",
@@ -762,6 +915,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -781,6 +938,7 @@ CONTRACTS = (
                 tool="erpnext_create_salary_component",
                 params=(
                     "component_type",
+                    "confirm",
                     "depends_on_payment_days",
                     "description",
                     "salary_component",
@@ -788,6 +946,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -805,9 +967,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_create_salary_slips",
-                params=("name",),
+                params=(
+                    "confirm",
+                    "name",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -827,6 +996,7 @@ CONTRACTS = (
                 tool="erpnext_create_salary_structure",
                 params=(
                     "company",
+                    "confirm",
                     "currency",
                     "deductions",
                     "earnings",
@@ -836,6 +1006,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -853,9 +1027,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_create_sales_stage",
-                params=("stage_name",),
+                params=(
+                    "confirm",
+                    "stage_name",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -875,12 +1056,17 @@ CONTRACTS = (
                 tool="erpnext_declare_opportunity_lost",
                 params=(
                     "competitors",
+                    "confirm",
                     "detailed_reason",
                     "lost_reasons",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -926,9 +1112,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_fill_payroll_employees",
-                params=("name",),
+                params=(
+                    "confirm",
+                    "name",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1502,6 +1695,7 @@ CONTRACTS = (
                 tool="erpnext_log_communication",
                 params=(
                     "communication_medium",
+                    "confirm",
                     "content",
                     "phone_no",
                     "reference_doctype",
@@ -1512,6 +1706,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1530,11 +1728,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_login",
                 params=(
+                    "confirm",
                     "pwd",
                     "usr",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1552,8 +1755,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_logout",
+                params=(
+                    "confirm",
+                    "confirm",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1572,6 +1783,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_make_customer_from_lead",
                 params=(
+                    "confirm",
                     "customer_group",
                     "lead",
                     "tax_id",
@@ -1579,6 +1791,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1597,6 +1813,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_make_customer_from_opportunity",
                 params=(
+                    "confirm",
                     "customer_group",
                     "opportunity",
                     "tax_id",
@@ -1604,6 +1821,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1622,11 +1843,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_make_mapped_document",
                 params=(
+                    "confirm",
                     "method",
                     "source_name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1647,6 +1873,7 @@ CONTRACTS = (
                 params=(
                     "attendance_date",
                     "company",
+                    "confirm",
                     "employee",
                     "leave_type",
                     "shift",
@@ -1655,6 +1882,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1674,6 +1905,7 @@ CONTRACTS = (
                 tool="erpnext_mark_bulk_attendance",
                 params=(
                     "company",
+                    "confirm",
                     "date",
                     "employees",
                     "leave_type",
@@ -1682,6 +1914,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1720,6 +1956,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_qualify_lead",
                 params=(
+                    "confirm",
                     "name",
                     "qualification_status",
                     "qualified_by",
@@ -1727,6 +1964,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1744,9 +1985,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_reject_leave_application",
-                params=("name",),
+                params=(
+                    "confirm",
+                    "name",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1765,12 +2013,17 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_relieve_employee",
                 params=(
+                    "confirm",
                     "name",
                     "reason_for_leaving",
                     "relieving_date",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1789,6 +2042,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_rename_document",
                 params=(
+                    "confirm",
                     "doctype",
                     "merge",
                     "new_name",
@@ -1796,6 +2050,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1815,12 +2073,17 @@ CONTRACTS = (
                 tool="erpnext_run_document_method",
                 params=(
                     "args",
+                    "confirm",
                     "doctype",
                     "method",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1887,12 +2150,17 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_set_tax_id",
                 params=(
+                    "confirm",
                     "doctype",
                     "name",
                     "tax_id",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1911,6 +2179,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_set_value",
                 params=(
+                    "confirm",
                     "doctype",
                     "fieldname",
                     "name",
@@ -1918,6 +2187,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1936,11 +2209,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_submit_document",
                 params=(
+                    "confirm",
                     "doctype",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1958,9 +2236,16 @@ CONTRACTS = (
         steps=(
             ToolStep(
                 tool="erpnext_submit_salary_slips",
-                params=("name",),
+                params=(
+                    "confirm",
+                    "name",
+                ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -1979,12 +2264,17 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_update_document",
                 params=(
+                    "confirm",
                     "data",
                     "doctype",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -2003,11 +2293,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_update_employee",
                 params=(
+                    "confirm",
                     "data",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -2026,11 +2321,16 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_update_lead",
                 params=(
+                    "confirm",
                     "data",
                     "name",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -2049,6 +2349,7 @@ CONTRACTS = (
             ToolStep(
                 tool="erpnext_update_opportunity_stage",
                 params=(
+                    "confirm",
                     "expected_closing",
                     "name",
                     "probability",
@@ -2056,6 +2357,10 @@ CONTRACTS = (
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",
@@ -2076,12 +2381,17 @@ CONTRACTS = (
                 params=(
                     "attached_to_doctype",
                     "attached_to_name",
+                    "confirm",
                     "content_base64",
                     "file_name",
                     "is_private",
                 ),
                 result=("result",),
                 refusals=(
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
                     Refusal(
                         code="ACCESS_DENIED",
                         when="the credential lacks access to the operation",

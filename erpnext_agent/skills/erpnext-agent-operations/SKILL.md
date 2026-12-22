@@ -21,6 +21,7 @@ Use the provider's governed MCP tools through Arbora delegation.
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Tool or schema not found | A stale tool name was used | Repeat `find(intent='...')` and use the name and schema it returns |
 | ACL, tenant or session unknown | The verified GraphSession was not established | Stop and report a hard failure, then establish the session before any retrieval |
 | Destructive call blocked | Explicit approval was not given | Ask the user to approve the exact action before executing it |

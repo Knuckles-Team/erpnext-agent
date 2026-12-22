@@ -11,6 +11,7 @@ and the knowledge-graph nodes are tagged with the instance name they came from.
 """
 
 from fastmcp import Context, FastMCP
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from erpnext_agent.auth import get_client
@@ -20,7 +21,11 @@ from erpnext_agent.instances import effective_instance
 def register_ingest_tools(mcp: FastMCP):
     """Register the ERPNext KG-ingestion tool."""
 
-    @mcp.tool(tags={"ingest", "kg"})
+    # Reads ERPNext and changes only the graph, so it asks for no confirmation.
+    @mcp.tool(
+        tags={"ingest", "kg"},
+        annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False),
+    )
     async def erpnext_ingest(
         doctype: str = Field(
             default="Sales Order",

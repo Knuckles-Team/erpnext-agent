@@ -7,6 +7,8 @@ method is one Frappe operation and is served as its own typed tool.
 
 from typing import Any
 
+from scion_sdk.mcp.destructive import destructive_operation
+
 from erpnext_agent.api._docs import compact as _merge
 from erpnext_agent.api._docs import data_of as _data
 from erpnext_agent.api.api_client_resource import Api as ResourceApi
@@ -25,6 +27,7 @@ _LEAVE_BALANCE = (
 class ApiHr(ResourceApi):
     # --- employee master -------------------------------------------------
 
+    @destructive_operation
     def create_employee(
         self,
         first_name: str,
@@ -66,6 +69,7 @@ class ApiHr(ResourceApi):
         )
         return self.request("POST", _doc_path("Employee"), data=doc)
 
+    @destructive_operation
     def update_employee(self, name: str, data: dict[str, Any]) -> dict:
         """Change fields of an Employee (department, designation, contact, ...).
 
@@ -110,6 +114,7 @@ class ApiHr(ResourceApi):
             limit=limit,
         )
 
+    @destructive_operation
     def relieve_employee(
         self, name: str, relieving_date: str, reason_for_leaving: str | None = None
     ) -> dict:
@@ -131,6 +136,7 @@ class ApiHr(ResourceApi):
 
     # --- organisation ----------------------------------------------------
 
+    @destructive_operation
     def create_department(
         self,
         department_name: str,
@@ -165,6 +171,7 @@ class ApiHr(ResourceApi):
             limit=limit,
         )
 
+    @destructive_operation
     def create_designation(
         self, designation_name: str, description: str | None = None
     ) -> dict:
@@ -188,6 +195,7 @@ class ApiHr(ResourceApi):
 
     # --- holiday lists ---------------------------------------------------
 
+    @destructive_operation
     def create_holiday_list(
         self,
         holiday_list_name: str,
@@ -221,6 +229,7 @@ class ApiHr(ResourceApi):
             return created
         return self.add_holiday_list_weekly_offs(holiday_list_name, weekly_off)
 
+    @destructive_operation
     def add_holiday_list_weekly_offs(self, holiday_list: str, weekly_off: str) -> dict:
         """Add every <weekday> between the list's dates as a weekly-off holiday.
 
@@ -253,6 +262,7 @@ class ApiHr(ResourceApi):
 
     # --- attendance ------------------------------------------------------
 
+    @destructive_operation
     def mark_attendance(
         self,
         employee: str,
@@ -285,6 +295,7 @@ class ApiHr(ResourceApi):
             return created
         return self.submit_document("Attendance", created["name"])
 
+    @destructive_operation
     def mark_bulk_attendance(
         self,
         employees: list[str],
@@ -338,6 +349,7 @@ class ApiHr(ResourceApi):
 
     # --- leave -----------------------------------------------------------
 
+    @destructive_operation
     def create_leave_type(
         self,
         leave_type_name: str,
@@ -362,6 +374,7 @@ class ApiHr(ResourceApi):
         )
         return self.request("POST", _doc_path("Leave Type"), data=doc)
 
+    @destructive_operation
     def allocate_leave(
         self,
         employee: str,
@@ -392,6 +405,7 @@ class ApiHr(ResourceApi):
             return created
         return self.submit_document("Leave Allocation", created["name"])
 
+    @destructive_operation
     def apply_leave(
         self,
         employee: str,
@@ -423,6 +437,7 @@ class ApiHr(ResourceApi):
         )
         return self.request("POST", _doc_path("Leave Application"), data=doc)
 
+    @destructive_operation
     def approve_leave_application(self, name: str) -> dict:
         """Approve an open Leave Application: status Approved, then submit.
 
@@ -430,6 +445,7 @@ class ApiHr(ResourceApi):
         """
         return self._decide_leave(name, "Approved")
 
+    @destructive_operation
     def reject_leave_application(self, name: str) -> dict:
         """Reject an open Leave Application: status Rejected, then submit.
 
@@ -455,6 +471,7 @@ class ApiHr(ResourceApi):
 
     # --- salary and payroll ------------------------------------------------
 
+    @destructive_operation
     def create_salary_component(
         self,
         salary_component: str,
@@ -479,6 +496,7 @@ class ApiHr(ResourceApi):
         )
         return self.request("POST", _doc_path("Salary Component"), data=doc)
 
+    @destructive_operation
     def create_salary_structure(
         self,
         name: str,
@@ -511,6 +529,7 @@ class ApiHr(ResourceApi):
             return created
         return self.submit_document("Salary Structure", created["name"])
 
+    @destructive_operation
     def assign_salary_structure(
         self,
         employee: str,
@@ -547,6 +566,7 @@ class ApiHr(ResourceApi):
             return created
         return self.submit_document("Salary Structure Assignment", created["name"])
 
+    @destructive_operation
     def create_payroll_entry(
         self,
         company: str,
@@ -583,6 +603,7 @@ class ApiHr(ResourceApi):
         )
         return self.request("POST", _doc_path("Payroll Entry"), data=doc)
 
+    @destructive_operation
     def fill_payroll_employees(self, name: str) -> dict:
         """Fill a draft Payroll Entry with every employee its filters select, and save.
 
@@ -606,6 +627,7 @@ class ApiHr(ResourceApi):
             },
         )
 
+    @destructive_operation
     def create_salary_slips(self, name: str) -> dict:
         """Create the draft salary slips of a Payroll Entry.
 
@@ -619,6 +641,7 @@ class ApiHr(ResourceApi):
             return self.submit_document("Payroll Entry", name)
         return self.run_document_method("Payroll Entry", name, "create_salary_slips")
 
+    @destructive_operation
     def submit_salary_slips(self, name: str) -> dict:
         """Submit every draft salary slip of a submitted Payroll Entry.
 
@@ -664,6 +687,7 @@ class ApiHr(ResourceApi):
 
     # --- check-in --------------------------------------------------------
 
+    @destructive_operation
     def add_employee_checkin(
         self,
         employee: str,

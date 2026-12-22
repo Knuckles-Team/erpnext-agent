@@ -26,6 +26,7 @@ metadata:
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Project not found by name | `name` is the naming series, not `project_name` | Find it with `erpnext_search_link` `Project` and use the returned series id |
 | Task rejected | `project` holds a name that does not exist | Pass the exact project `name` such as `PROJ-0001` from `erpnext_search_link` |
 | Status change rejected | The value is not an allowed status | Use one of `Open`, `Working`, `Pending Review`, `Overdue`, `Completed`, `Cancelled` |

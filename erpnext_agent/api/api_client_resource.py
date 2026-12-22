@@ -3,6 +3,8 @@ import json
 from typing import Any
 from urllib.parse import quote
 
+from scion_sdk.mcp.destructive import destructive_operation
+
 from erpnext_agent.api.api_client_base import ApiClientBase
 from erpnext_agent.lifecycle import (
     DocumentEvent,
@@ -33,6 +35,7 @@ def _doc_path(doctype: str, name: str | None = None) -> str:
 
 
 class Api(ApiClientBase):
+    @destructive_operation
     def login(self, usr: str | None = None, pwd: str | None = None) -> dict:
         """Authenticate yourself."""
         data = {}
@@ -42,9 +45,10 @@ class Api(ApiClientBase):
             data["pwd"] = pwd
         return self.request("POST", "/api/method/login", data=data)
 
+    @destructive_operation
     def logout(self) -> dict:
         """Logout from current session."""
-        return self.request("GET", "/api/method/logout")
+        return self.request("POST", "/api/method/logout")
 
     def get_logged_user(self) -> dict:
         """Get the user that is logged in."""
@@ -65,14 +69,17 @@ class Api(ApiClientBase):
         """Get a document resource by name."""
         return self.request("GET", _doc_path(doctype, name))
 
+    @destructive_operation
     def create_document(self, doctype: str, data: dict) -> dict:
         """Create a new document resource."""
         return self.request("POST", _doc_path(doctype), data=data)
 
+    @destructive_operation
     def update_document(self, doctype: str, name: str, data: dict) -> dict:
         """Update a specific document resource."""
         return self.request("PUT", _doc_path(doctype, name), data=data)
 
+    @destructive_operation
     def delete_document(self, doctype: str, name: str) -> dict:
         """Delete a specific document resource."""
         return self.request("DELETE", _doc_path(doctype, name))
@@ -104,6 +111,7 @@ class Api(ApiClientBase):
                 params["fields"] = str(fields)
         return self.request("GET", _doc_path(doctype), params=params)
 
+    @destructive_operation
     def call_method(self, method: str, params: dict | None = None) -> dict:
         """Execute dotted path whitelisted RPC methods (covers 100% of custom functions)."""
         return self.request("POST", f"/api/method/{method}", data=params)
@@ -125,6 +133,7 @@ class Api(ApiClientBase):
         current = doc.get("data", doc) if isinstance(doc, dict) else doc
         return current if isinstance(current, dict) else {}
 
+    @destructive_operation
     def submit_document(self, doctype: str, name: str) -> dict:
         """Submit a saved draft (docstatus 0 -> 1), posting its ledger entries.
 
@@ -149,6 +158,7 @@ class Api(ApiClientBase):
             "POST", "/api/method/frappe.client.submit", data={"doc": current}
         )
 
+    @destructive_operation
     def cancel_document(
         self, doctype: str, name: str, modified: str | None = None
     ) -> dict:
@@ -192,6 +202,7 @@ class Api(ApiClientBase):
         docs = msg.get("docs", []) if isinstance(msg, dict) else (msg or [])
         return [d for d in docs if isinstance(d, dict)]
 
+    @destructive_operation
     def amend_document(self, doctype: str, name: str) -> dict:
         """Amend a cancelled document: create a new Draft with ``amended_from`` set.
 
@@ -249,6 +260,7 @@ class Api(ApiClientBase):
             ),
         )
 
+    @destructive_operation
     def set_value(self, doctype: str, name: str, fieldname: str, value: Any) -> dict:
         """Set one field of a document and save it (runs the DocType's validation).
 
@@ -265,6 +277,7 @@ class Api(ApiClientBase):
             },
         )
 
+    @destructive_operation
     def rename_document(
         self, doctype: str, old_name: str, new_name: str, merge: bool = False
     ) -> dict:
@@ -283,6 +296,7 @@ class Api(ApiClientBase):
             },
         )
 
+    @destructive_operation
     def make_mapped_document(self, method: str, source_name: str) -> dict:
         """Build the next document of a business flow from a source document.
 
@@ -299,6 +313,7 @@ class Api(ApiClientBase):
             data={"method": method, "source_name": source_name},
         )
 
+    @destructive_operation
     def run_document_method(
         self, doctype: str, name: str, method: str, args: dict | None = None
     ) -> dict:
@@ -388,6 +403,7 @@ class Api(ApiClientBase):
             ),
         )
 
+    @destructive_operation
     def upload_file(
         self,
         file_name: str,

@@ -8,6 +8,8 @@ tool. ``plan_business_onboarding``, ``apply_business_onboarding`` and
 
 from typing import Any
 
+from scion_sdk.mcp.destructive import destructive_operation
+
 from erpnext_agent import onboarding
 from erpnext_agent.api._docs import compact
 from erpnext_agent.api.api_client_crm import ApiCrm
@@ -44,6 +46,7 @@ class ApiOnboarding(ApiHr, ApiCrm):
             params={"country": country, "with_standard": 1},
         )
 
+    @destructive_operation
     def complete_setup_wizard(
         self,
         company_name: str,
@@ -54,7 +57,6 @@ class ApiOnboarding(ApiHr, ApiCrm):
         fy_start_date: str,
         fy_end_date: str,
         chart_of_accounts: str,
-        confirm: bool = False,
         language: str = "English",
         full_name: str | None = None,
         email: str | None = None,
@@ -63,15 +65,10 @@ class ApiOnboarding(ApiHr, ApiCrm):
 
         POST /api/method/frappe.desk.page.setup_wizard.setup_wizard.setup_complete
 
-        Irreversible and site-wide: it runs only with ``confirm`` true, after
-        the owner approved the dry-run plan. A completed wizard answers ok and
+        Irreversible and site-wide: the served tool runs only after an approval
+        and a confirmation. Run plan_business_onboarding first. A completed wizard answers ok and
         changes nothing.
         """
-        if not confirm:
-            return {
-                "status": "not_run",
-                "reason": "confirm must be true; run plan_business_onboarding first",
-            }
         args = compact(
             {
                 "language": language,
@@ -95,6 +92,7 @@ class ApiOnboarding(ApiHr, ApiCrm):
             data={"args": args},
         )
 
+    @destructive_operation
     def create_company(
         self,
         company_name: str,
@@ -127,6 +125,7 @@ class ApiOnboarding(ApiHr, ApiCrm):
         )
         return self.request("POST", _doc_path("Company"), data=doc)
 
+    @destructive_operation
     def create_fiscal_year(
         self,
         year: str,
@@ -146,6 +145,7 @@ class ApiOnboarding(ApiHr, ApiCrm):
         }
         return self.request("POST", _doc_path("Fiscal Year"), data=doc)
 
+    @destructive_operation
     def create_address(
         self,
         address_title: str,
@@ -185,6 +185,7 @@ class ApiOnboarding(ApiHr, ApiCrm):
         )
         return self.request("POST", _doc_path("Address"), data=doc)
 
+    @destructive_operation
     def create_bank(self, bank_name: str, swift_number: str | None = None) -> dict:
         """Create a Bank master record.
 
@@ -193,6 +194,7 @@ class ApiOnboarding(ApiHr, ApiCrm):
         doc = compact({"bank_name": bank_name, "swift_number": swift_number})
         return self.request("POST", _doc_path("Bank"), data=doc)
 
+    @destructive_operation
     def create_bank_account(
         self,
         account_name: str,
@@ -224,6 +226,7 @@ class ApiOnboarding(ApiHr, ApiCrm):
         )
         return self.request("POST", _doc_path("Bank Account"), data=doc)
 
+    @destructive_operation
     def set_tax_id(self, doctype: str, name: str, tax_id: str) -> dict:
         """Set the tax ID of a Company, Customer or Supplier.
 
@@ -243,24 +246,17 @@ class ApiOnboarding(ApiHr, ApiCrm):
         """
         return onboarding.plan(self, spec)
 
-    def apply_business_onboarding(
-        self, spec: dict[str, Any], confirm: bool = False
-    ) -> dict:
+    @destructive_operation
+    def apply_business_onboarding(self, spec: dict[str, Any]) -> dict:
         """Apply an approved onboarding plan: create only what is missing, then verify.
 
         POST /api/resource/<doctype> per missing record (PUT per out-of-date one).
 
-        Runs only with ``confirm`` true. Idempotent: a second run creates
+        The served tool runs only after an approval and a confirmation; the dry
+        run is plan_business_onboarding. Idempotent: a second run creates
         nothing. Uses the setup wizard only when the plan's mode is
         setup_wizard (wizard not complete and spec mode auto or setup_wizard).
         """
-        if not confirm:
-            return {
-                "applied": [],
-                "plan": onboarding.plan(self, spec),
-                "verified": False,
-                "reason": "dry run: confirm must be true to apply",
-            }
         return onboarding.apply(self, spec)
 
     def verify_business_onboarding(self, spec: dict[str, Any]) -> dict:

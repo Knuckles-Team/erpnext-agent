@@ -26,6 +26,7 @@ Supplier → (Purchase Order, optional) → Purchase Invoice → Payment Entry.
 
 | Failure | Cause | Recovery |
 |---|---|---|
+| A tool answers `approval_required`, or `cancelled` with a request to confirm | The tool changes ERPNext, and the call lacks the approval of the host or `confirm=true` | Show the person the exact call, get the approval, then repeat that one call with `confirm=true` |
 | Duplicate bill | The same `bill_no` exists for the supplier | Stop and open the existing invoice with `erpnext_get_document` instead of booking another |
 | Expense account rejected | The account is a group or the wrong root type | List accounts with `erpnext_list_documents` `Account` and filters `root_type` `Expense` and `is_group` 0, and use one of those names |
 | `STATE_TRANSITION_REFUSED` with `HasSubmittedLinks` | A payment is allocated to the bill | Cancel the payment with `erpnext_cancel_document` first, then the invoice, and correct it with `erpnext_amend_document` |

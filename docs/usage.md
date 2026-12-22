@@ -27,6 +27,12 @@ operation, plus `erpnext_ingest` for the knowledge graph:
 | Onboarding: `erpnext_get_setup_status`, `erpnext_list_timezones`, `erpnext_list_chart_of_accounts_templates`, `erpnext_complete_setup_wizard`, `erpnext_create_company`, `erpnext_create_fiscal_year`, `erpnext_create_address`, `erpnext_create_bank`, `erpnext_create_bank_account`, `erpnext_set_tax_id` | `Installed Application`, `get_timezones`, `get_charts_for_country`, `setup_wizard.setup_complete` (only with `confirm`), `/api/resource/<doctype>` |
 | `erpnext_plan_business_onboarding`, `erpnext_apply_business_onboarding`, `erpnext_verify_business_onboarding` | repeatable onboarding: validate and dry run, apply on `confirm` (idempotent), verify |
 
+A tool that changes ERPNext is destructive: a create or an update as well as a submit, a
+cancel or a delete. So are `erpnext_call_method`, `erpnext_run_document_method` and
+`erpnext_make_mapped_document`, which can run any whitelisted method. Such a call runs only
+with `confirm=true` and the approval reference of the host. Reads, reports and
+`erpnext_ingest`, which changes only the graph, need neither.
+
 Example agent prompts:
 
 - *"Bill the accepted quotation and record the payment"* → skill `erpnext-order-to-cash`
