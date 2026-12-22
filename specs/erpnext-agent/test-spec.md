@@ -46,6 +46,7 @@ compares the parsed contracts with the served synthetic supplier and purchase-or
 - `CONN-ERPNEXT-AGENT-R018`: `tests/test_reviewed_effects.py::test_every_served_tool_has_its_reviewed_effect` and `tests/test_reviewed_effects.py::test_a_change_sends_nothing_without_approval_and_confirmation`.
 - `CONN-ERPNEXT-AGENT-R019`: `tests/test_business_onboarding.py::test_a_call_that_names_no_approved_plan_fails`, `tests/test_business_onboarding.py::test_apply_refuses_a_plan_that_is_not_the_current_one` and `tests/test_business_onboarding.py::test_the_wizard_runs_only_with_the_digest_of_its_planned_step`.
 - `CONN-ERPNEXT-AGENT-R020`: `tests/test_request_paths.py::test_a_name_with_a_dot_segment_sends_nothing`, `tests/test_request_paths.py::test_a_method_that_is_no_dotted_name_sends_nothing`, `tests/test_request_paths.py::test_a_name_is_data_and_is_sent_as_one_segment`, `tests/test_request_paths.py::test_the_served_method_call_reaches_only_a_method` and `tests/test_request_paths.py::test_no_other_code_puts_an_argument_into_an_address`.
+- `CONN-ERPNEXT-AGENT-R021`: `tests/test_wheel_content.py::test_the_package_search_finds_only_the_connector` observes one top-level name; `::test_the_connector_binds_an_invoice_without_the_app` binds an invoice while the app cannot be imported; `::test_both_sides_bind_an_invoice_with_the_same_text` compares the two files.
 
 ## Failure modes
 
